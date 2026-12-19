@@ -4,7 +4,8 @@
 .omega/
 node_modules/
 dist/
-coverage/
+/dist-coverage/
+/coverage/
 *.sqlite
 *.db
 /runs/

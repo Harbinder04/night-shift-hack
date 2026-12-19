@@ -64,6 +64,7 @@ void test("rejects missing or inconsistent evidence without handing any source t
     ["changed baseline", /Original fixture fingerprint mismatch/, async (o) => writeFile(join(o.fixtureDir, "counter.go"), "package counter\n")],
     ["tampered candidate", /persisted candidate/, async (o) => writeFile(join(o.candidateDirectory, "counter.go"), trustedCandidates.wrong)],
     ["extra file", /exactly/, async (o) => writeFile(join(o.candidateDirectory, "unexpected.go"), "package counter\n")],
+    ["missing file", /exactly/, async (o) => rm(join(o.candidateDirectory, "go.mod"))],
     ["symlink", /not a symlink/, async (o) => {
       await rm(join(o.candidateDirectory, "counter_test.go"));
       await symlink(join(o.fixtureDir, "counter_test.go"), join(o.candidateDirectory, "counter_test.go"));

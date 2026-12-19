@@ -4,6 +4,7 @@ import { functionModel } from "@future-agi/omega-core/testing";
 import { loadConfig } from "../../src/config.js";
 import { readFixture } from "../../src/tools/go-race.js";
 import { runInvestigation } from "../../src/workflow/investigate.js";
+import { flushCoverageBeforeCrash } from "./coverage.js";
 
 const [dir, mode] = process.argv.slice(2);
 const send = process.send?.bind(process);
@@ -14,6 +15,7 @@ const fixture = await readFixture(fileURLToPath(new URL("../../../fixtures/racy-
 const neverDiagnose = async () => { throw new Error("Restart executed a checkpointed diagnostic."); };
 const neverSummarize = () => { throw new Error("Restart called the model for a completed run."); };
 const waitForCrash = () => {
+  flushCoverageBeforeCrash();
   send({ type: "investigator-started" });
   setInterval(() => {}, 1000); // Keep the worker alive until the parent kills it.
   return new Promise<string>(() => {});

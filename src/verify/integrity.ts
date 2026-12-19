@@ -7,6 +7,7 @@ import type { CheckpointStore } from "../persistence/checkpoints.js";
 import { sha256, unifiedPatch, validRunId } from "../repair/candidate.js";
 import { repairLimits } from "../repair/config.js";
 import { fixtureFingerprint } from "../tools/go-race.js";
+import { compareCodeUnits } from "../tools/string-order.js";
 import type { DiagnosticOutcome, RepairReport, VerificationStageResult } from "../types.js";
 
 const names = ["go.mod", "counter.go", "counter_test.go"] as const;
@@ -68,7 +69,7 @@ export class SafeDirectory {
 function readSources(path: string) {
   const dir = SafeDirectory.open(path);
   try {
-    requireEvidence(isDeepStrictEqual(readdirSync(dir.path).sort(), [...names].sort()),
+    requireEvidence(isDeepStrictEqual(readdirSync(dir.path).sort(compareCodeUnits), [...names].sort(compareCodeUnits)),
       "Source directory must contain exactly counter.go, counter_test.go, and go.mod.");
     return names.map((name) => ({ name, contents: dir.read(name, repairLimits.sourceBytes) }));
   } finally { dir.close(); }

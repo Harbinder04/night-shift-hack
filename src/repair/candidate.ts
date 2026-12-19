@@ -4,6 +4,7 @@ import { renameSync } from "node:fs";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { readFixture, type Fixture } from "../tools/go-race.js";
+import { compareCodeUnits } from "../tools/string-order.js";
 import { resolveTrustedExecutable } from "../tools/trusted-executable.js";
 import type { InvestigationReport, RaceFinding, RaceFrame, RepairInput } from "../types.js";
 import { RepairError, repairLimits } from "./config.js";
@@ -63,7 +64,7 @@ export async function prepareRepair(dir: string, report: InvestigationReport, ex
     const pkg = finding.package === null ? null : evidenceText(finding.package);
     const test = finding.test === null ? null : evidenceText(finding.test);
     // Detector repeats may invert the conflicting accesses or assign different goroutine numbers.
-    const key = JSON.stringify([pkg, test, accesses.map(({ operation, frames }) => JSON.stringify([operation, frames])).sort()]);
+    const key = JSON.stringify([pkg, test, accesses.map(({ operation, frames }) => JSON.stringify([operation, frames])).sort(compareCodeUnits)]);
     const existing = groups.get(key);
     if (existing) existing.occurrences++;
     else groups.set(key, { package: pkg, test, accesses, occurrences: 1 });
@@ -106,21 +107,52 @@ async function gofmt(source: string, signal: AbortSignal): Promise<string> {
   });
 }
 
+function skipTrivia(source: string, cursor = 0): number {
+  while (cursor < source.length) {
+    if (/\s/.test(source[cursor]!)) {
+      cursor++;
+    } else if (source.startsWith("//", cursor)) {
+      const end = source.indexOf("\n", cursor + 2);
+      if (end === -1) break;
+      cursor = end + 1;
+    } else if (source.startsWith("/*", cursor)) {
+      const end = source.indexOf("*/", cursor + 2);
+      if (end === -1) break;
+      cursor = end + 2;
+    } else {
+      break;
+    }
+  }
+  return cursor;
+}
+
+function hasDirective(source: string): boolean {
+  return source.split("\n").some((line) => {
+    const comment = line.trimStart();
+    return comment.startsWith("//go:") || (comment.startsWith("//") && /^\+build\b/.test(comment.slice(2).trimStart()));
+  });
+}
+
 export async function validateCandidate(original: string, candidate: string, signal: AbortSignal) {
   if (original === candidate) throw new RepairError("unchanged");
   const formatted = await gofmt(candidate, signal);
-  const trivia = /^(?:\s+|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)+/;
-  const body = formatted.replace(trivia, "");
+  const start = skipTrivia(formatted);
   const packageLine = "package counter\n";
-  if (!body.startsWith(packageLine) || !body.slice(packageLine.length).replace(trivia, "") ||
-      Buffer.byteLength(formatted) > repairLimits.sourceBytes ||
-      /(?:^|\n)\s*\/\/(?:go:|\s*\+build\b)/.test(formatted)) throw new RepairError("syntax");
+  if (!formatted.startsWith(packageLine, start) || skipTrivia(formatted, start + packageLine.length) === formatted.length ||
+      Buffer.byteLength(formatted) > repairLimits.sourceBytes || hasDirective(formatted)) throw new RepairError("syntax");
   if (formatted === await gofmt(original, signal)) throw new RepairError("unchanged");
   return formatted;
 }
 
 function patchLines(text: string) {
-  return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+  const lines: string[] = [];
+  let start = 0;
+  for (let end = text.indexOf("\n"); end !== -1; end = text.indexOf("\n", start)) {
+    lines.push(text.slice(start, end + 1));
+    start = end + 1;
+  }
+  if (start < text.length) lines.push(text.slice(start));
+  return lines;
 }
 
 export function unifiedPatch(original: string, candidate: string): string {
@@ -177,7 +209,7 @@ export async function publishCandidate(options: {
   const files = fixture.files.map(({ name, contents }) => ({ name, contents: name === target ? Buffer.from(source) : contents }));
   if (await exists(output)) {
     // A process may have published the directory, then died before committing the completed report.
-    if (!(await lstat(output)).isDirectory() || (await readdir(output)).sort().join("\n") !== [...fixtureNames].sort().join("\n")) {
+    if (!(await lstat(output)).isDirectory() || (await readdir(output)).sort(compareCodeUnits).join("\n") !== [...fixtureNames].sort(compareCodeUnits).join("\n")) {
       throw new Error("Existing repair workspace does not match the checkpointed candidate.");
     }
     for (const { name, contents } of files) {

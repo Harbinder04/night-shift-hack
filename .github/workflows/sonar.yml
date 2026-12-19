@@ -19,7 +19,54 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Analyze with SonarQube Cloud
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache: false
+
+      - name: Install Go at the trusted fixture tool path
+        shell: bash
+        run: |
+          go_root="$(go env GOROOT)"
+          if [[ "$go_root" != /usr/local/go ]]; then
+            # setup-go uses the runner tool cache; the fixture requires root-owned Go and gofmt.
+            staging="$(sudo mktemp -d /usr/local/night-shift-go.XXXXXX)"
+            sudo cp -a --no-preserve=ownership -- "$go_root/." "$staging/"
+            sudo chmod -R go-w "$staging"
+            sudo chmod 0755 "$staging"
+            sudo rm -rf -- /usr/local/go
+            sudo mv -T -- "$staging" /usr/local/go
+          fi
+          /usr/local/go/bin/go version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and run offline tests with coverage
+        run: npm run test:coverage
+
+      - name: Verify LCOV maps to the TypeScript sources
+        shell: bash
+        run: |
+          test -s coverage/lcov.info
+          node --input-type=module - <<'EOF'
+          import assert from 'node:assert/strict';
+          import { globSync, readFileSync } from 'node:fs';
+
+          const lcov = readFileSync('coverage/lcov.info', 'utf8');
+          const sources = [...lcov.matchAll(/^SF:(.*)$/gm)].map((match) => match[1]);
+          assert.ok(sources.length, 'LCOV contains no source files');
+          assert.deepEqual(sources.sort(), globSync('src/**/*.ts').sort(),
+            'LCOV must contain exactly the original production TypeScript sources');
+          EOF
+
+      - name: Analyze with SonarQube Cloud and wait for the quality gate
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

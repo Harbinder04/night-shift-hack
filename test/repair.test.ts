@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { functionModel, scriptedModel } from "@future-agi/omega-core/testing";
 import { repairInputPrefix } from "../src/agents/repair.js";
 import { loadConfig } from "../src/config.js";
-import { sha256, unifiedPatch } from "../src/repair/candidate.js";
+import { prepareRepair, publishCandidate, sha256, unifiedPatch, validateCandidate } from "../src/repair/candidate.js";
 import { readFixture } from "../src/tools/go-race.js";
 import type { DiagnosticOutcome, RaceEvidence, RepairInput, RepairOutput } from "../src/types.js";
 import { runInvestigation } from "../src/workflow/investigate.js";
@@ -118,6 +118,34 @@ void test("hands grouped evidence and read-only source to Omega, publishes one c
   assert.deepEqual(JSON.parse(String(db.prepare("SELECT report_json FROM repairs").get()?.report_json)), report);
 });
 
+void test("groups reversed accesses even when function names collate as equal", async (t) => {
+  const { fixtureDir, fixture, report } = await setup(t);
+  const finding = report.evidence.races[0]!;
+  const [read, write] = finding.accesses;
+  const accentedRead = (name: string) => ({ ...read!, frames: [{ ...read!.frames[0]!, function: name }] });
+  const accesses = [accentedRead("fixture.é"), accentedRead("fixture.e\u0301"), write!];
+  report.evidence.races = [{ ...finding, accesses }, { ...finding, accesses: [...accesses].reverse() }];
+  const { input } = await prepareRepair(fixtureDir, report, fixture.issue.sourceDigest);
+  assert.equal(input.groups.length, 1);
+  assert.equal(input.groups[0]?.occurrences, 2);
+  assert.deepEqual(input.groups[0]?.accesses, accesses);
+});
+
+void test("reuses an exact published workspace but refuses extra files or changed contents", async (t) => {
+  const { fixture, investigationRunId, runsDir } = await setup(t);
+  const options = { fixture, investigationRunId, runsDir, repairId: "00000000-0000-0000-0000-000000000001",
+    source: sample.candidateSource, renew: () => {} };
+  const directory = await publishCandidate(options);
+  const replay = { ...options, renew: () => assert.fail("An existing candidate must not be republished.") };
+  assert.equal(await publishCandidate(replay), directory);
+  const unexpected = join(directory, "extra.go");
+  await writeFile(unexpected, "package counter\n");
+  await assert.rejects(publishCandidate(replay), /does not match the checkpointed candidate/);
+  await rm(unexpected);
+  await assert.rejects(publishCandidate({ ...replay, source: sample.candidateSource.replace("Add(1)", "Add(2)") }),
+    /does not match the checkpointed candidate/);
+});
+
 void test("rejects malformed model output and records usage before a later explicit attempt", async (t) => {
   const options = await setup(t);
   const invalid = { ...output(), content: JSON.stringify({ ...sample, path: "counter_test.go" }) };
@@ -152,6 +180,22 @@ void test("rejects invalid Go, identical source, and formatting-only replacement
       await assert.rejects(readdir(join(options.runsDir, options.investigationRunId, "repairs")), { code: "ENOENT" });
     });
   }
+});
+
+void test("validates trivia and rejects directives while allowing ordinary comments", async (t) => {
+  const original = "package counter\n\nvar original int\n";
+  const signal = new AbortController().signal;
+  const valid = "/* Package documentation. */\n\n// Leading comment.\npackage counter\n\n" +
+    "/* Implementation notes. */\n// +builder is an ordinary comment.\nvar candidate int\n";
+  assert.equal(await validateCandidate(original, valid, signal), valid);
+  for (const [label, source] of [
+    ["wrong package", "/* Package documentation. */\npackage other\n\nvar candidate int\n"],
+    ["only trivia", "package counter\n\n/* No declarations. */\n// End of file."],
+    ["indented go directive", "package counter\n\nfunc candidate() {\n\t//go:noinline\n}\n"],
+    ["build directive with whitespace", "//\t+build linux\n\npackage counter\n\nvar candidate int\n"],
+  ] as const) await t.test(label, async () => {
+    await assert.rejects(validateCandidate(original, source, signal), /not a valid counter.go/);
+  });
 });
 
 void test("rejects non-race or unknown runs and a mismatched fixture fingerprint before inference", async (t) => {
@@ -439,4 +483,9 @@ void test("retains a validated generation even if its Omega checkpoint was inter
 void test("unified patch preserves line endings and marks a missing final newline", () => {
   assert.equal(unifiedPatch("package counter\nvar n int", "package counter\nvar n int\n"),
     "--- a/counter.go\n+++ b/counter.go\n@@ -1,2 +1,2 @@\n package counter\n-var n int\n\\ No newline at end of file\n+var n int\n");
+  assert.equal(unifiedPatch("package counter\r\n\r\nvar n int\r\n", "package counter\r\n\r\nvar n int32\r\n"),
+    "--- a/counter.go\n+++ b/counter.go\n@@ -1,3 +1,3 @@\n package counter\r\n \r\n-var n int\r\n+var n int32\r\n");
+  const line = `// ${"x".repeat(32 * 1024)}`;
+  assert.equal(unifiedPatch("", line),
+    `--- a/counter.go\n+++ b/counter.go\n@@ -0,0 +1,1 @@\n+${line}\n\\ No newline at end of file\n`);
 });
