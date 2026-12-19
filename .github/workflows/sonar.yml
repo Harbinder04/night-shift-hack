@@ -46,7 +46,7 @@ jobs:
           /usr/local/go/bin/go version
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Build and run offline tests with coverage
         run: npm run test:coverage
