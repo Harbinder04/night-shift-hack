@@ -20,6 +20,12 @@ export function verificationArtifactDir(root: string, id: string) {
   return SafeDirectory.open(join(runsDir, id));
 }
 
+export function publishVerificationReport(runsDir: string, report: VerificationReport) {
+  const dir = verificationArtifactDir(runsDir, report.verificationId);
+  try { writeVerificationReport(dir, report); }
+  finally { dir.close(); }
+}
+
 export function writeVerificationReport(dir: SafeDirectory, report: VerificationReport) {
   const filename = "verification.json";
   const bytes = Buffer.from(JSON.stringify(report, null, 2) + "\n");

@@ -12,7 +12,8 @@
     "test:coverage": "rm -rf dist-coverage && npm run build -- --outDir dist-coverage && c8 node --test dist-coverage/test/*.test.js",
     "investigate": "node dist/src/cli.js",
     "repair": "node dist/src/cli-repair.js",
-    "verify": "node dist/src/cli-verify.js"
+    "verify": "node dist/src/cli-verify.js",
+    "night-shift": "node dist/src/cli-night-shift.js"
   },
   "c8": {
     "all": true,

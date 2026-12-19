@@ -26,11 +26,11 @@ export async function readFixture(dir: string) {
 
 export type Fixture = Awaited<ReturnType<typeof readFixture>>;
 
-async function execute(cwd: string, cacheDir: string, timeoutMs: number) {
+async function execute(cwd: string, cacheDir: string, timeoutMs: number, signal?: AbortSignal) {
   const go = resolveTrustedExecutable("go");
   if (!go) return processUnavailable();
   return captureProcess(go, args, {
-    cwd, timeoutMs, outputLimit,
+    cwd, timeoutMs, outputLimit, ...(signal ? { signal } : {}),
     env: {
       PATH: systemPath,
       HOME: cwd,
@@ -52,7 +52,7 @@ async function execute(cwd: string, cacheDir: string, timeoutMs: number) {
 
 export async function diagnoseRace(
   fixture: Fixture,
-  options: { runDir: string; cacheDir: string; timeoutMs: number },
+  options: { runDir: string; cacheDir: string; timeoutMs: number; signal?: AbortSignal },
 ): Promise<RaceEvidence> {
   await mkdir(options.runDir, { recursive: true, mode: 0o700 });
   const cacheDir = resolve(options.cacheDir);
@@ -64,7 +64,7 @@ export async function diagnoseRace(
     await Promise.all(fixture.files.map(({ name, contents }) => writeFile(join(cwd, name), contents, { flag: "wx" })));
     const startedAt = new Date().toISOString();
     const start = performance.now();
-    const capture = await execute(cwd, cacheDir, options.timeoutMs);
+    const capture = await execute(cwd, cacheDir, options.timeoutMs, options.signal);
     const artifact = `go-race-${randomUUID()}.json`;
     const evidence: RaceEvidence = {
       issue: fixture.issue,

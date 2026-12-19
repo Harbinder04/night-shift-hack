@@ -96,11 +96,14 @@ async function gofmt(source: string, signal: AbortSignal): Promise<string> {
     const child = execFile(binary, [], {
       timeout: 3_000, maxBuffer: 64 * 1024, signal,
       env: {},
-    }, (error, stdout) => {
+    }, (error, stdout, stderr) => {
       if (!error) resolve(stdout);
       else if (signal.aborted) reject(signal.reason);
       else if (error.killed || typeof error.code !== "number") reject(new RepairError("parser"));
-      else reject(new RepairError("syntax"));
+      else {
+        const location = /^<standard input>:(\d{1,6}):(\d{1,6}):/m.exec(stderr);
+        reject(new RepairError("syntax", undefined, location ? { line: Number(location[1]), column: Number(location[2]) } : undefined));
+      }
     });
     child.stdin?.on("error", () => {});
     child.stdin?.end(source);

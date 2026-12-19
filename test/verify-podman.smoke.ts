@@ -9,10 +9,9 @@ import { originalTest } from "../src/verify/integrity.js";
 import { runVerification } from "../src/workflow/verify.js";
 import { fixtureProvider, seedVerification, trustedCandidates } from "./helpers/verify-fixtures.js";
 
-const config = loadVerifyConfig({ ...process.env, NIGHT_SHIFT_CONTAINER_RUNTIME: "podman" });
-assert.ok(config.image, "Set NIGHT_SHIFT_VERIFY_IMAGE to a pinned local Go image before running the Podman smoke tests.");
-
 void test("rootless Podman verifies the handwritten mutex repair and rejects the handwritten race", { timeout: 600_000 }, async (t) => {
+  const config = loadVerifyConfig({ ...process.env, NIGHT_SHIFT_CONTAINER_RUNTIME: "podman" });
+  assert.ok(config.image, "Set NIGHT_SHIFT_VERIFY_IMAGE to a pinned local Go image before running the Podman smoke tests.");
   const root = await mkdtemp(join(tmpdir(), "night-shift-podman-smoke-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const name of ["mutex", "racy"] as const) await t.test(name, async () => {

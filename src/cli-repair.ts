@@ -1,7 +1,7 @@
 import { join } from "node:path";
-import { loadEnvFile } from "node:process";
 import { fileURLToPath } from "node:url";
 import { validRunId } from "./repair/candidate.js";
+import { loadRepairEnvironment } from "./repair/environment.js";
 import { runRepair } from "./workflow/repair.js";
 
 try {
@@ -16,13 +16,7 @@ try {
     fixtureDir: join(root, "fixtures", "racy-counter"),
     database: join(root, ".omega", "night-shift", "checkpoints.sqlite"),
     runsDir: join(root, "runs"),
-    loadEnvironment() {
-      try { loadEnvFile(join(root, ".env")); }
-      catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw new Error("Could not load the Repair Agent environment file.");
-      }
-      return process.env;
-    },
+    loadEnvironment: () => loadRepairEnvironment(root),
   });
   console.log(JSON.stringify(report, null, 2));
 } catch (error) {

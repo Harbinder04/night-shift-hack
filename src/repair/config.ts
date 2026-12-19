@@ -24,21 +24,48 @@ const failures = {
   request: "Blocked an unexpected repair model request.",
   input: "Repair input exceeds the milestone size limit.",
   malformed: "Model returned an invalid repair response.",
-  OUTPUT_TRUNCATED: "OUTPUT_TRUNCATED: Model reached its output token limit. No candidate was saved and no automatic retry was made.",
+  OUTPUT_TRUNCATED: "OUTPUT_TRUNCATED: Model reached its output token limit. No candidate was saved.",
   unchanged: "The candidate source is unchanged (ignoring Go formatting).",
+  duplicate: "The generated source duplicates a previously saved candidate.",
+  interrupted: "The previous model request was interrupted before its response was committed.",
   syntax: "Candidate source is not a valid counter.go replacement.",
   parser: "Unable to check candidate syntax with gofmt.",
   secret: "Repair content contained a credential and was rejected.",
-  rate_limit: "OpenRouter rate limited the repair. No automatic retry was made.",
+  rate_limit: "OpenRouter rate limited the repair.",
   unavailable: "The OpenRouter free route is unavailable or refused the request. No fallback was used.",
-  timeout: "The repair model request timed out. No automatic retry was made.",
+  temporary: "The OpenRouter free route is temporarily unavailable. No fallback was used.",
+  auth: "OpenRouter rejected the repair credentials.",
+  provider_config: "The OpenRouter free route is unavailable or refused the request. No fallback was used.",
+  timeout: "The repair model request timed out.",
+  backoff: "A persisted provider retry is not yet eligible.",
+  retry_deadline: "The persisted provider retry deadline expired.",
   price: "OpenRouter reported a positive cost for the free route. The candidate was rejected.",
 } as const;
 
+export function repairFailureReason(code: string) {
+  return Object.hasOwn(failures, code) ? failures[code as keyof typeof failures] : "Repair did not finish generating or publishing a candidate.";
+}
+
 export class RepairError extends Error {
-  constructor(readonly code: keyof typeof failures) {
+  constructor(readonly code: keyof typeof failures, readonly retryAfterMs?: number, readonly syntaxLocation?: { line: number; column: number }) {
     super(failures[code]);
   }
+}
+
+export function parseRetryAfter(value: string | null, now: number): number | undefined {
+  if (!value || value.length > 64) return undefined;
+  if (/^\d+$/.test(value)) return Math.min(8_640_000_000_000_000, now + Number(value) * 1_000);
+  if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(value)) return undefined;
+  const date = Date.parse(value);
+  return Number.isFinite(date) ? Math.max(now, date) : undefined;
+}
+
+export function retryInitialDelay(env: NodeJS.ProcessEnv) {
+  const value = env.NIGHT_SHIFT_RETRY_INITIAL_MS ?? "15000";
+  if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 30_000) {
+    throw new Error("NIGHT_SHIFT_RETRY_INITIAL_MS must be an integer between 1 and 30000.");
+  }
+  return Number(value);
 }
 
 function boundedResponse(response: Response): Response {
@@ -54,7 +81,7 @@ function boundedResponse(response: Response): Response {
   return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });
 }
 
-export function createRepairProvider(env: NodeJS.ProcessEnv, transport: typeof fetch = fetch) {
+export function createRepairProvider(env: NodeJS.ProcessEnv, transport: typeof fetch = fetch, now = Date.now) {
   if ((env.NIGHT_SHIFT_REPAIR_PROVIDER ?? repairProvider) !== repairProvider ||
       (env.NIGHT_SHIFT_REPAIR_MODEL ?? repairModel) !== repairModel) throw new RepairError("route");
   const apiKey = env.OPENROUTER_API_KEY?.trim();
@@ -93,11 +120,26 @@ export function createRepairProvider(env: NodeJS.ProcessEnv, transport: typeof f
         throw new RepairError("request");
       }
       sent = true;
-      const response = await transport(url, { ...init, redirect: "error" });
-      if (response.status === 429 || !response.ok) {
-        // Don't let provider diagnostics or error bodies move into Omega traces or SQLite.
+      let response: Response;
+      try { response = await transport(url, { ...init, redirect: "error" }); }
+      catch (error) {
+        if (init.signal?.aborted) throw init.signal.reason;
+        if (error instanceof Error && error.name === "TimeoutError") throw new RepairError("timeout");
+        const cause = error instanceof Error ? error.cause : undefined;
+        const code = cause && typeof cause === "object" && "code" in cause ? cause.code : null;
+        if (["EAI_AGAIN", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_SOCKET"].includes(String(code))) {
+          throw new RepairError("temporary");
+        }
+        throw new RepairError("unavailable");
+      }
+      if (!response.ok) {
+        // Only retain the validated header as a time; never read an upstream error body.
         void response.body?.cancel().catch(() => {});
-        throw new RepairError(response.status === 429 ? "rate_limit" : "unavailable");
+        const retryAfter = parseRetryAfter(response.headers.get("retry-after"), now());
+        if (response.status === 429) throw new RepairError("rate_limit", retryAfter);
+        if (response.status === 401 || response.status === 403) throw new RepairError("auth");
+        if ([408, 500, 502, 503, 504].includes(response.status)) throw new RepairError("temporary", retryAfter);
+        throw new RepairError("provider_config");
       }
       return boundedResponse(response);
     },

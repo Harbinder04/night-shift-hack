@@ -7,12 +7,13 @@ import { modelReceipt, parseRepairOutput, repairAgent, repairInputPrefix } from 
 import { CheckpointStore } from "../persistence/checkpoints.js";
 import { prepareRepair, publishCandidate, sha256, unifiedPatch, validRunId, validateCandidate } from "../repair/candidate.js";
 import { createRepairProvider, RepairError, repairLimits, repairModel, repairProvider } from "../repair/config.js";
-import type { RepairModelReceipt, RepairReport } from "../types.js";
+import { generationFeedback, isTransient, retryWindow, systemRetryClock, type CorrectiveFeedback, type RetryClock } from "../repair/recovery.js";
+import type { ChildRunControl, RepairModelReceipt, RepairReport } from "../types.js";
 
-const workflowVersion = "night-shift-go-repair-v1";
+export const repairVersion = "night-shift-go-repair-v1";
 const outputNode = "repair-result";
 
-type Options = {
+type Options = ChildRunControl & {
   investigationRunId: string;
   fixtureDir: string;
   database: string;
@@ -20,12 +21,21 @@ type Options = {
   loadEnvironment?: () => NodeJS.ProcessEnv;
   provider?: ModelProvider;
   transport?: typeof fetch;
+  targetAttempt?: number;
+  automatic?: boolean;
+  feedback?: CorrectiveFeedback;
+  backoff?: { clock: RetryClock; initialMs: number };
+  onGeneration?: () => void | Promise<void>;
 };
 
 function modelFailure(error: unknown, deadline: AbortSignal): RepairError {
   if (error instanceof RepairError) return error;
   if (deadline.aborted || (error instanceof Error && error.name === "TimeoutError")) return new RepairError("timeout");
-  if (error && typeof error === "object" && "status" in error && error.status === 429) return new RepairError("rate_limit");
+  if (error && typeof error === "object" && "status" in error) {
+    if (error.status === 429) return new RepairError("rate_limit");
+    if (error.status === 401 || error.status === 403) return new RepairError("auth");
+    if ([408, 500, 502, 503, 504].includes(Number(error.status))) return new RepairError("temporary");
+  }
   return new RepairError("unavailable");
 }
 
@@ -38,24 +48,54 @@ export async function runRepair(options: Options): Promise<RepairReport> {
   if (!validRunId(runId)) throw new Error("Invalid investigation run ID.");
   const store = new CheckpointStore(options.database);
   try {
+    options.signal?.throwIfAborted();
+    const reuse = (report: RepairReport) => {
+      options.onIdentity?.(report.repairId);
+      return report;
+    };
     const completed = store.completedRepair(runId);
-    if (completed) return completed;
+    if (completed && options.targetAttempt === undefined) return reuse(completed);
     const { fixtureDigest, report: investigation } = store.completedInvestigation(runId);
     const { fixture, input } = await prepareRepair(options.fixtureDir, investigation, fixtureDigest);
-    const prompt = repairInputPrefix + JSON.stringify(input);
     const providerId = options.provider?.id ?? repairProvider;
-    const claimed = store.claimRepair({ investigationRunId: runId, provider: providerId, requestedModel: repairModel, workflowVersion });
-    if ("report" in claimed) return claimed.report;
+    options.signal?.throwIfAborted();
+    const claimed = store.claimRepair({ investigationRunId: runId, provider: providerId, requestedModel: repairModel, workflowVersion: repairVersion }, options.targetAttempt);
+    if ("report" in claimed) return reuse(claimed.report);
     const { lease } = claimed;
     const repairId = lease.runId;
     const controller = new AbortController();
+    const runSignal = options.signal ? AbortSignal.any([controller.signal, options.signal]) : controller.signal;
     const heartbeat = setInterval(() => {
       try { store.renewRepair(lease); }
       catch (error) { controller.abort(error); }
     }, 5_000);
     heartbeat.unref();
     try {
-      const saved = store.latestRepairCheckpoint(repairId);
+      options.onIdentity?.(repairId);
+      const attempts = store.repairAttempts(repairId);
+      const latest = attempts.at(-1);
+      const unfinished = latest && (latest.status === "succeeded" || store.repairProjection(repairId, latest.attempt));
+      const target = options.targetAttempt ?? (unfinished ? latest.attempt : (latest?.attempt ?? 0) + 1);
+      const recorded = attempts.find((attempt) => attempt.attempt === target);
+      const previous = attempts.find((attempt) => attempt.attempt === target - 1);
+      if (!recorded && target > repairLimits.attempts) throw new Error("Repair attempt budget exhausted for this investigation.");
+      const clock = options.backoff?.clock ?? systemRetryClock;
+      if (recorded && recorded.status !== "running" && recorded.status !== "succeeded") {
+        if (recorded.status === "duplicate") throw new RepairError("duplicate");
+        // The parent classifies the original, durable failure rather than requesting again on replay.
+        throw new Error("The requested repair attempt already ended without a publishable candidate.");
+      }
+      const version = recorded?.candidateId ? store.candidate(recorded.candidateId) : undefined;
+      if (version?.report) {
+        store.failRepair(lease);
+        return version.report;
+      }
+      const feedback = options.feedback ?? (previous && generationFeedback(previous.attempt, previous.status, previous.syntaxLocation));
+      const prompt = repairInputPrefix + JSON.stringify(feedback ? { ...input, correctiveFeedback: feedback } : input);
+      const interruptedCheckpoint = previous?.status === "interrupted" ? store.latestRepairCheckpoint(repairId, previous.attempt) : undefined;
+      const inputOnly = interruptedCheckpoint?.checkpoint.completedNodeIds.length === 1 && interruptedCheckpoint.checkpoint.state.input === prompt;
+      const saved = store.latestRepairCheckpoint(repairId, target) ?? (recorded?.status === "succeeded" && !recorded.candidateId
+        ? store.latestRepairCheckpoint(repairId, 0) : inputOnly ? interruptedCheckpoint : undefined);
       if (!saved?.checkpoint.completedNodeIds.includes(outputNode)) {
         let generationError: Error | undefined;
         let invoked = false;
@@ -66,45 +106,77 @@ export async function runRepair(options: Options): Promise<RepairReport> {
             try {
               if (invoked) throw new RepairError("request");
               invoked = true;
-              controller.signal.throwIfAborted();
-              const receipt = store.repairGeneration(repairId);
+              runSignal.throwIfAborted();
+              const receipt = store.repairGeneration(repairId, target);
               if (receipt) return { content: JSON.stringify(receipt.output) };
-              const messages = JSON.stringify(request.messages);
-              if (Buffer.byteLength(messages) > repairLimits.inputBytes) throw new RepairError("input");
-              const live = options.provider ? undefined : createRepairProvider(options.loadEnvironment?.() ?? process.env, options.transport);
-              const containsCredential = live?.containsCredential ?? (() => false);
-              if (containsCredential(messages) || containsCredential(prompt)) throw new RepairError("secret");
-              const provider = options.provider ?? live!.provider;
-              const attempt = store.takeRepairAttempt(lease, repairLimits.attempts);
-              const deadline = AbortSignal.timeout(repairLimits.timeoutMs);
-              const signal = AbortSignal.any([controller.signal, deadline, ...(request.signal ? [request.signal] : [])]);
-              let receiptData: RepairModelReceipt = { actualModel: null, usage: null };
-              try {
-                const response = await provider.generate({ ...request, maxOutputTokens: repairLimits.outputTokens, signal });
-                signal.throwIfAborted();
-                receiptData = modelReceipt(response, containsCredential);
-                rejectReportedCost(response);
-                const output = parseRepairOutput(response, containsCredential);
-                output.candidateSource = await validateCandidate(input.target.source, output.candidateSource, signal);
-                if (containsCredential(output.candidateSource)) throw new RepairError("secret");
-                store.finishRepairAttempt(lease, attempt, receiptData, output);
-                // Only the validated projection may reach Omega's responses and durable checkpoints.
-                return { content: JSON.stringify(output) };
-              } catch (error) {
-                controller.signal.throwIfAborted();
-                const failure = modelFailure(error, deadline);
-                store.finishRepairAttempt(lease, attempt, receiptData, failure.code);
-                throw failure;
+              let output = store.repairProjection(repairId, target);
+              let receiptData: RepairModelReceipt = recorded ?? { actualModel: null, usage: null };
+              let containsCredential = (text: string) => /\bsk-or-v1-[a-f0-9]{64}\b/i.test(text);
+              if (!output) {
+                const messages = JSON.stringify(request.messages);
+                if (Buffer.byteLength(messages) > repairLimits.inputBytes) throw new RepairError("input");
+                const live = options.provider ? undefined : createRepairProvider(options.loadEnvironment?.() ?? process.env, options.transport, clock.now);
+                const genericSecret = containsCredential;
+                containsCredential = (text) => genericSecret(text) || (live?.containsCredential(text) ?? false);
+                if (containsCredential(messages) || containsCredential(prompt)) throw new RepairError("secret");
+                const provider = options.provider ?? live!.provider;
+                const now = clock.now();
+                store.takeRepairAttempt(lease, repairLimits.attempts, target, live && !options.transport ? "live" : "offline", options.automatic ?? false, now);
+                const timeout = Math.min(repairLimits.timeoutMs, previous?.window ? previous.window.deadline - now : repairLimits.timeoutMs);
+                const timeoutController = new AbortController();
+                const timer = setTimeout(() => timeoutController.abort(new DOMException("Repair deadline exceeded.", "TimeoutError")), timeout);
+                timer.unref();
+                const deadline = timeoutController.signal;
+                const signal = AbortSignal.any([runSignal, deadline, ...(request.signal ? [request.signal] : [])]);
+                try {
+                  const response = await provider.generate({ ...request, maxOutputTokens: repairLimits.outputTokens, signal });
+                  signal.throwIfAborted();
+                  receiptData = modelReceipt(response, containsCredential);
+                  rejectReportedCost(response);
+                  output = parseRepairOutput(response, containsCredential);
+                } catch (error) {
+                  runSignal.throwIfAborted();
+                  const failure = modelFailure(error, deadline);
+                  const window = options.backoff && target < repairLimits.attempts && isTransient(failure.code)
+                    ? retryWindow(target, options.backoff.initialMs, clock, failure.retryAfterMs) : undefined;
+                  store.finishRepairAttempt(lease, target, receiptData, failure.code, { now: clock.now(), ...(window ? { window } : {}) });
+                  throw failure;
+                } finally { clearTimeout(timer); }
+                store.saveRepairProjection(lease, target, receiptData, output);
+                await options.onGeneration?.();
               }
+              const proposed = output.candidateSource;
+              let source: string;
+              try {
+                source = await validateCandidate(input.target.source, proposed, runSignal);
+                if (containsCredential(source)) throw new RepairError("secret");
+              } catch (error) {
+                runSignal.throwIfAborted();
+                if (!(error instanceof RepairError) || error.code === "parser") throw error;
+                const candidate = error.code === "syntax" || error.code === "unchanged"
+                  ? { source: proposed, fingerprint: sha256(proposed), validation: error.code } : undefined;
+                store.finishRepairAttempt(lease, target, receiptData, error.code, {
+                  now: clock.now(), ...(candidate ? { candidate } : {}), ...(error.syntaxLocation ? { syntaxLocation: error.syntaxLocation } : {}),
+                });
+                throw error;
+              }
+              output.candidateSource = source;
+              const status = store.finishRepairAttempt(lease, target, receiptData, output, {
+                now: clock.now(), candidate: { source, fingerprint: sha256(source), validation: "valid" },
+              });
+              if (status === "duplicate") throw new RepairError("duplicate");
+              // Only the validated projection may reach Omega's responses and durable checkpoints.
+              return { content: JSON.stringify(output) };
             } catch (error) {
               generationError = error instanceof Error ? error : new RepairError("unavailable");
               throw generationError;
             }
           },
         };
-        const agent = repairAgent(model.id);
+        const previousAttemptUnchanged = feedback?.failure === "unchanged";
+        const agent = repairAgent(model.id, previousAttemptUnchanged);
         const graph = defineWorkflow({
-          id: workflowVersion,
+          id: repairVersion,
           name: "Repair an investigated Go data race",
           steps: [inputStep(), agentStep("generate", agent, { retry: { maxAttempts: 1 } }), outputStep(outputNode)],
         }).workflow;
@@ -121,32 +193,37 @@ export async function runRepair(options: Options): Promise<RepairReport> {
           journal: false,
           onEvent(event) {
             if (event.kind === "workflow.checkpointed" && event.checkpoint?.phase === "after_superstep") {
-              store.saveRepairCheckpoint(lease, { omegaRunId: event.workflowRunId, checkpoint: event.checkpoint });
+              runSignal.throwIfAborted();
+              store.saveRepairCheckpoint(lease, { omegaRunId: event.workflowRunId, checkpoint: event.checkpoint }, target);
             }
           },
         });
-        const request = { input: prompt, signal: controller.signal };
+        const request = { input: prompt, signal: runSignal };
         const result = saved
           ? await runner.resume(graph, request, { checkpoint: saved.checkpoint, runId: saved.omegaRunId })
           : await runner.run(graph, request);
         if (result.status !== "succeeded") throw generationError ?? new Error("Repair workflow did not complete.");
       }
-      const generation = store.repairGeneration(repairId);
-      if (!generation || !store.latestRepairCheckpoint(repairId)?.checkpoint.completedNodeIds.includes(outputNode)) {
+      const generation = store.repairGeneration(repairId, target);
+      const checkpoint = store.latestRepairCheckpoint(repairId, target) ?? saved;
+      if (!generation || !checkpoint?.checkpoint.completedNodeIds.includes(outputNode)) {
         throw new Error("Repair did not produce a durable generation and workflow output.");
       }
-      controller.signal.throwIfAborted();
+      runSignal.throwIfAborted();
       const { output, ...receipt } = generation;
       const patch = unifiedPatch(input.target.source, output.candidateSource);
+      const fingerprint = sha256(output.candidateSource);
+      const candidateId = store.adoptRepairGeneration(lease, target, fingerprint, output.candidateSource);
       const candidateDirectory = await publishCandidate({
-        runsDir: options.runsDir, investigationRunId: runId, repairId, fixture, source: output.candidateSource,
-        renew: () => store.renewRepair(lease),
+        runsDir: options.runsDir, investigationRunId: runId, repairId: candidateId, fixture, source: output.candidateSource,
+        renew: () => { runSignal.throwIfAborted(); store.renewRepair(lease); },
       });
       const report: RepairReport = {
-        ...output, ...receipt, investigationRunId: runId, repairId, originalFixtureDigest: fixtureDigest,
-        originalSourceFingerprint: sha256(input.target.source), candidateSourceFingerprint: sha256(output.candidateSource),
+        ...output, ...receipt, investigationRunId: runId, repairId, candidateId, attempt: target, originalFixtureDigest: fixtureDigest,
+        originalSourceFingerprint: sha256(input.target.source), candidateSourceFingerprint: fingerprint,
         unifiedPatch: patch, candidateDirectory, requestedModel: repairModel, provider: providerId, verificationStatus: "PENDING",
       };
+      runSignal.throwIfAborted();
       store.completeRepair(lease, report);
       return report;
     } catch (error) {

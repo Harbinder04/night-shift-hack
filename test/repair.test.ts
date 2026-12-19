@@ -182,6 +182,70 @@ void test("rejects invalid Go, identical source, and formatting-only replacement
   }
 });
 
+void test("uses persisted unchanged rejections to give corrective feedback without extending the attempt budget", async (t) => {
+  for (const [label, corrected] of [["accepts a substantive repair", true], ["exhausts the budget after another rejection", false]] as const) {
+    await t.test(label, async (sub) => {
+      const options = await setup(sub);
+      const original = await readFile(join(options.fixtureDir, "counter.go"), "utf8");
+      const formattingOnly = original.replaceAll("\t", "    ");
+      assert.notEqual(formattingOnly, original);
+      const loadEnvironment = () => ({ OPENROUTER_API_KEY: "offline-unchanged-feedback-key" });
+      const feedback = /previous candidate was identical to the original after Go formatting.*substantive concurrency repair/i;
+      let firstCalls = 0;
+      await assert.rejects(runRepair({ ...options, loadEnvironment, transport: async (_url, init) => {
+        firstCalls++;
+        const { messages } = JSON.parse(String(init?.body));
+        assert.doesNotMatch(JSON.stringify(messages), feedback);
+        const instructions = messages.find((message: { role: string }) => message.role === "system")?.content;
+        for (const requirement of ["confirmed concurrency bug", "correct the defective synchronization", "intended functional behavior",
+          "public APIs", "concurrent increment semantics", "diagnostic context, not requirements", "unchanged source is unacceptable",
+          "actual implementation change", "Formatting-only and comment-only changes are insufficient"]) {
+          assert.ok(instructions?.includes(requirement), `Missing repair instruction: ${requirement}`);
+        }
+        return Response.json({ choices: [{ message: { content: output({ ...sample, candidateSource: original }).content }, finish_reason: "stop" }] });
+      } }), { code: "unchanged" });
+      assert.equal(firstCalls, 1);
+      await assert.rejects(readdir(join(options.runsDir, options.investigationRunId, "repairs")), { code: "ENOENT" });
+
+      using db = new DatabaseSync(options.database, { readOnly: true });
+      const attempts = db.prepare("SELECT repair_id, attempt, status, finish_reason, output_json FROM repair_attempts ORDER BY attempt");
+      const [first] = attempts.all();
+      assert.equal(first?.attempt, 1);
+      assert.equal(first.status, "unchanged");
+      assert.equal(first.finish_reason, "stop");
+      assert.equal(first.output_json, null);
+
+      let secondCalls = 0;
+      const resume = () => runRepair({ ...options, loadEnvironment, transport: async (_url, init) => {
+        secondCalls++;
+        const { messages } = JSON.parse(String(init?.body));
+        assert.match(JSON.stringify(messages), feedback);
+        return Response.json({ choices: [{ message: { content: output(corrected ? sample : { ...sample, candidateSource: formattingOnly }).content },
+          finish_reason: "stop" }] });
+      } });
+      if (corrected) {
+        const report = await resume();
+        assert.equal(report.repairId, first.repair_id);
+        assert.equal(report.candidateSource, sample.candidateSource);
+        assert.equal(await readFile(join(report.candidateDirectory, "counter.go"), "utf8"), sample.candidateSource);
+        assert.deepEqual(await runRepair({ ...options, loadEnvironment: failIfCalled }), report);
+      } else {
+        await assert.rejects(resume(), { code: "unchanged" });
+        await assert.rejects(resume(), /attempt budget exhausted/);
+        await assert.rejects(readdir(join(options.runsDir, options.investigationRunId, "repairs")), { code: "ENOENT" });
+      }
+      assert.equal(secondCalls, 1);
+      const [retained, second, ...extra] = attempts.all();
+      assert.deepEqual(retained, first);
+      assert.ok(second);
+      assert.equal(second.repair_id, first.repair_id);
+      assert.equal(second.attempt, 2);
+      assert.equal(second.status, corrected ? "succeeded" : "unchanged");
+      assert.equal(extra.length, 0);
+    });
+  }
+});
+
 void test("validates trivia and rejects directives while allowing ordinary comments", async (t) => {
   const original = "package counter\n\nvar original int\n";
   const signal = new AbortController().signal;

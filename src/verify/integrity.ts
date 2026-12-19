@@ -91,9 +91,9 @@ type Input = {
   files?: VerifiedFile[];
 };
 
-export function inspectInputs(store: CheckpointStore, options: { repairId: string; fixtureDir: string; runsDir: string }): Input {
-  const { repairId, fixtureDir, runsDir } = options;
-  const record = store.repairForVerification(repairId);
+export function inspectInputs(store: CheckpointStore, options: { repairId: string; candidateId?: string; fixtureDir: string; runsDir: string }): Input {
+  const { repairId, candidateId = repairId, fixtureDir, runsDir } = options;
+  const record = store.repairForVerification(repairId, candidateId);
   const startedAt = new Date().toISOString();
   const start = performance.now();
   let originalDiagnosticOutcome: DiagnosticOutcome | null = null;
@@ -117,11 +117,14 @@ export function inspectInputs(store: CheckpointStore, options: { repairId: strin
     }
     const { fixtureDigest, report: { evidence } } = investigation;
     originalDiagnosticOutcome = evidence.outcome ?? null;
-    const generation = store.repairGeneration(repairId);
-    requireEvidence(repair && generation?.output && candidateSourceFingerprint &&
-      store.latestRepairCheckpoint(repairId)?.checkpoint.completedNodeIds.includes("repair-result"),
-    "Completed repair is missing its candidate report or durable generation evidence.");
-    requireEvidence(repair.repairId === repairId && repair.investigationRunId === runId &&
+    const generation = store.repairGeneration(repairId, record.candidate?.attempt);
+    const checkpoint = record.candidate
+      ? store.latestRepairCheckpoint(repairId, record.candidate.attempt) ?? (candidateId === repairId ? store.latestRepairCheckpoint(repairId, 0) : undefined)
+      : store.latestRepairCheckpoint(repairId);
+    requireEvidence(repair && generation?.output && candidateSourceFingerprint && checkpoint?.checkpoint.completedNodeIds.includes("repair-result"),
+      "Completed repair is missing its candidate report or durable generation evidence.");
+    requireEvidence(repair.repairId === repairId && (repair.candidateId ?? repairId) === candidateId && repair.investigationRunId === runId &&
+      (!record.candidate || record.candidate.fingerprint === candidateSourceFingerprint && record.candidate.source === repair.candidateSource) &&
       repair.provider === record.provider && repair.requestedModel === record.requestedModel && repair.generatedAt === generation.generatedAt &&
       repair.candidateSource === generation.output.candidateSource && typeof repair.candidateSource === "string" &&
       Buffer.byteLength(repair.candidateSource) <= repairLimits.sourceBytes && sha256(repair.candidateSource) === candidateSourceFingerprint,
@@ -143,7 +146,7 @@ export function inspectInputs(store: CheckpointStore, options: { repairId: strin
     } finally { runDir.close(); }
     const original = readSources(fixtureDir);
     requireEvidence(fixtureFingerprint(original) === fixtureDigest, "Original fixture fingerprint mismatch.");
-    const candidatePath = resolve(runsDir, runId, "repairs", repairId);
+    const candidatePath = resolve(runsDir, runId, "repairs", candidateId);
     requireEvidence(repair.candidateDirectory === candidatePath, "Candidate directory does not match its canonical repair path.");
     const candidate = readSources(candidatePath);
     const originalSource = text(original[1]!.contents);

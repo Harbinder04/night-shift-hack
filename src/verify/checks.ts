@@ -36,7 +36,7 @@ export function unavailable(reason: string, capture?: ProcessCapture): Execution
   };
 }
 
-type Decision = Pick<VerificationStageResult, "outcome" | "failure" | "testPasses">;
+type Decision = Pick<VerificationStageResult, "outcome" | "failure" | "testPasses" | "diagnosticOutcome">;
 const inconclusive = (failure: string): Decision => ({ outcome: "INCONCLUSIVE", failure });
 const rejected = (failure: string): Decision => ({ outcome: "REJECTED", failure });
 const passed: Decision = { outcome: "PASSED", failure: null };
@@ -106,7 +106,9 @@ function classifyTests(stage: "race" | "test", capture: ExecutionResult): Decisi
   }
   if (stage === "race") {
     const race = classifyGoRace({ ...capture, stdout: output.join(""), failure: null }, "/input/source");
-    if (race.outcome === "RACE_DETECTED") return { ...rejected("The Go race detector reproduced a data race."), testPasses };
+    if (race.outcome === "RACE_DETECTED") {
+      return { ...rejected("The Go race detector reproduced a data race."), testPasses, diagnosticOutcome: "RACE_DETECTED" };
+    }
     if (race.failure === "incomplete-report") return { ...inconclusive("The Go race detector emitted an incomplete race report."), testPasses };
   }
   let result: Decision;
@@ -126,8 +128,10 @@ export async function runCheck(stage: Exclude<VerificationStage, "integrity">, c
   const started = performance.now();
   const capture = await executor.execute({ ...context, stage, command, timeoutMs: stage === "race" ? config.raceTimeoutMs : config.timeoutMs });
   context.signal.throwIfAborted();
+  const decision = classifyCheck(stage, capture);
   return {
     stage, command: [...command], startedAt, endedAt: new Date().toISOString(), durationMs: Math.round(performance.now() - started),
-    exitCode: capture.exitCode, stdout: capture.stdout, stderr: capture.stderr, ...classifyCheck(stage, capture),
+    exitCode: capture.exitCode, stdout: capture.stdout, stderr: capture.stderr, ...decision,
+    ...(stage === "race" ? { diagnosticOutcome: decision.diagnosticOutcome ?? (decision.outcome === "PASSED" ? "CLEAN" : "INCONCLUSIVE") } : {}),
   };
 }

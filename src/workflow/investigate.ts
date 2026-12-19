@@ -6,16 +6,17 @@ import {
 } from "@future-agi/omega-core";
 import { tool } from "@future-agi/omega-sdk";
 import { createInvestigatorProvider, evidencePrefix, investigator } from "../agents/investigator.js";
+import { modelReceipt } from "../agents/repair.js";
 import { digest, type InvestigationConfig } from "../config.js";
 import { CheckpointStore } from "../persistence/checkpoints.js";
 import { createRunLog } from "../persistence/run-log.js";
 import { diagnoseRace, type Fixture } from "../tools/go-race.js";
-import type { InvestigationReport, RaceEvidence } from "../types.js";
+import type { ChildRunControl, InvestigationReport, RaceEvidence, RepairUsage } from "../types.js";
 
-const workflowVersion = "night-shift-go-race-v2";
+export const investigationVersion = "night-shift-go-race-v2";
 const diagnosticToolName = "go_race_diagnostic";
 
-type Options = {
+type Options = ChildRunControl & {
   fixture: Fixture;
   config: InvestigationConfig;
   database: string;
@@ -46,13 +47,18 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
   const provider = options.provider ?? createInvestigatorProvider(config.model);
   const configFingerprint = digest([config, provider.id]);
   const fixtureDigest = fixture.issue.sourceDigest;
-  const key = digest([workflowVersion, fixtureDigest, configFingerprint, options.runKey ?? "default"]);
+  const key = digest([investigationVersion, fixtureDigest, configFingerprint, options.runKey ?? "default"]);
   const store = new CheckpointStore(options.database);
   try {
-    const claimed = store.claim({ key, workflowVersion, fixtureDigest, configFingerprint });
-    if ("report" in claimed) return claimed.report;
+    options.signal?.throwIfAborted();
+    const claimed = store.claim({ key, workflowVersion: investigationVersion, fixtureDigest, configFingerprint });
+    if ("report" in claimed) {
+      options.onIdentity?.(claimed.report.runId);
+      return claimed.report;
+    }
     const { lease } = claimed;
     const controller = new AbortController();
+    const signal = options.signal ? AbortSignal.any([controller.signal, options.signal]) : controller.signal;
     let committed: InvestigationReport | undefined;
     const heartbeat = setInterval(() => {
       if (!committed) {
@@ -62,6 +68,7 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
     }, 5000);
     heartbeat.unref();
     try {
+      options.onIdentity?.(lease.runId);
       const runDir = join(options.runsDir, lease.runId);
       const log = createRunLog(runDir, lease.runId);
       const saved = store.latest(lease.runId);
@@ -71,12 +78,13 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
         description: "Reproduce a Go data race on the pinned, trusted counter fixture.",
         execute: async () => {
           for (;;) {
-            controller.signal.throwIfAborted();
+            signal.throwIfAborted();
             const attempt = store.takeAttempt(lease, "diagnose", config.maxStageAttempts);
             log("diagnostic.started", { stage: "diagnose", attempt });
             const evidence = await (options.diagnostic ?? diagnoseRace)(fixture, {
-              runDir, cacheDir: options.cacheDir, timeoutMs: config.goTimeoutMs,
+              runDir, cacheDir: options.cacheDir, timeoutMs: config.goTimeoutMs, signal,
             });
+            signal.throwIfAborted();
             log("diagnostic.finished", { stage: "diagnose", attempt, outcome: evidence.outcome, failure: evidence.failure, artifact: evidence.artifact });
             if (evidence.failure !== "timeout" || attempt >= config.maxStageAttempts) return evidence;
             log("diagnostic.retrying", { stage: "diagnose", attempt, reason: "timeout" });
@@ -85,7 +93,7 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
       });
       const analyst = investigator(provider.id);
       const graph = defineWorkflow({
-        id: workflowVersion,
+        id: investigationVersion,
         name: "Investigate a Go data race",
         steps: [
           inputStep(),
@@ -98,9 +106,18 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
         tools: new ToolRegistry({ validateInput: true }).register(diagnose),
         providers: new ProviderRegistry().register(provider),
       });
+      let usage: RepairUsage | null = null;
       const runner = new AgentWorkflowRunner({
         runtime,
         agents: [analyst.spec],
+        stepHooks: {
+          agentRunOptions: () => ({ onModelResponse(response) { usage = modelReceipt(response, () => false).usage; } }),
+          afterNode({ node }, { output }) {
+            if (node.id === "investigate" && usage && output && typeof output === "object" && !Array.isArray(output)) {
+              return { output: { ...output, usage } };
+            }
+          },
+        },
         journal: false, // SQLite owns stage durability; the fixed diagnostic is replayable if interrupted.
         onEvent(event) {
           if (event.kind === "workflow.step.started" && event.nodeId === "investigate") {
@@ -109,6 +126,7 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
           }
           const checkpoint = event.kind === "workflow.checkpointed" ? event.checkpoint : undefined;
           if (checkpoint?.phase !== "after_superstep") return;
+          signal.throwIfAborted();
           const outputs = checkpoint.state.nodes;
           const report = checkpoint.completedNodeIds.includes("report") && outputs && typeof outputs === "object" && !Array.isArray(outputs)
             ? assembleReport(lease.runId, outputs.report) : undefined;
@@ -117,7 +135,7 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
           log("workflow.checkpointed", { completed: checkpoint.completedNodeIds, next: checkpoint.nextNodeIds });
         },
       });
-      const input = { input: fixture.issue, signal: controller.signal };
+      const input = { input: fixture.issue, signal };
       const result = saved
         ? await runner.resume(graph, input, { checkpoint: saved.checkpoint, runId: saved.omegaRunId })
         : await runner.run(graph, input);

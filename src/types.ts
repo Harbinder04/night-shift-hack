@@ -60,6 +60,8 @@ export type VerificationResult = {
 export type WorkflowStage = "diagnose" | "investigate";
 export type WorkflowStatus = "running" | "succeeded" | "failed";
 
+export type ChildRunControl = { onIdentity?: (id: string) => void; signal?: AbortSignal };
+
 export type InvestigationReport = {
   runId: string;
   evidence: RaceEvidence;
@@ -99,6 +101,8 @@ export type RepairGeneration = RepairModelReceipt & { output: RepairOutput; gene
 export type RepairReport = RepairOutput & RepairModelReceipt & {
   investigationRunId: string;
   repairId: string;
+  candidateId?: string;
+  attempt?: number;
   originalFixtureDigest: string;
   originalSourceFingerprint: string;
   candidateSourceFingerprint: string;
@@ -125,12 +129,14 @@ export type VerificationStageResult = {
   outcome: "PASSED" | "REJECTED" | "INCONCLUSIVE";
   failure: string | null;
   testPasses?: Record<string, number>;
+  diagnosticOutcome?: "CLEAN" | "RACE_DETECTED" | "INCONCLUSIVE";
 };
 
 export type VerificationReport = {
   investigationRunId: string;
   repairId: string;
   verificationId: string;
+  candidateId?: string;
   originalDiagnosticOutcome: DiagnosticOutcome | null;
   candidateSourceFingerprint: string | null;
   stages: VerificationStageResult[];
