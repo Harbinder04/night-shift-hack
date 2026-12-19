@@ -2,11 +2,11 @@
 
 **You sleep. We reproduce, repair and verify.**
 
-Milestone 1 investigates Go data races in a bundled, deliberately racy counter fixture. It does not monitor arbitrary repositories, repair code, change tests, schedule runs, push, or merge.
+Night Shift investigates Go data races in a bundled, deliberately racy counter fixture. It can propose a repair in a separate directory and verify it in a restricted Linux container. It does not monitor arbitrary repositories, alter fixtures or tests, schedule runs, push, or merge.
 
 ## Run locally
 
-Prerequisites: Node.js 24+ and npm, Go 1.22+ on a race-detector-supported platform, and a working C compiler for cgo. The default provider needs no API key, model download, or paid service. The workflow and process-group timeout handling are tested on Linux.
+Prerequisites: Node.js 24+ and npm, Go 1.22+ on Linux with race-detector support, and a working C compiler for cgo. Night Shift resolves host tools from fixed, root-owned system paths (for example `/usr/local/go/bin` or `/usr/bin`), not from your shell's `PATH`. The default provider needs no API key, model download, or paid service.
 
 ```sh
 npm ci
@@ -29,7 +29,7 @@ The CLI exits 0 for `RACE_DETECTED` and `CLEAN`, 2 for the other diagnostic outc
 
 ## Architecture and evidence
 
-Omega runs `go test -race -count=1 ./...` in a temporary copy of the trusted fixture. The Go process uses no shell, disables module/toolchain downloads, and captures at most 1 MiB combined stdout and stderr. The deterministic parser classifies the result and extracts race findings before Omega calls the Investigator. The model summarizes those findings; it does not decide the outcome or have access to the command runner. A future Repair Agent would consume the evidence and return a candidate diff without touching the original repository. A future Verifier Agent would compare baseline and patched results independently in isolated workspaces, using unchanged tests.
+Omega runs `go test -race -count=1 ./...` in a temporary copy of the trusted fixture. The Go process uses no shell, disables module/toolchain downloads, and captures at most 1 MiB combined stdout and stderr. The deterministic parser classifies the result and extracts race findings before Omega calls the Investigator. The model summarizes those findings; it does not decide the outcome or have access to the command runner. The Repair Agent consumes the completed report and the pinned source and test context without rerunning the diagnostic. The Verifier checks the stored baseline evidence and candidate fingerprints, then builds and tests the candidate in isolation using the unchanged tests. It does not call a model.
 
 SQLite at `.omega/night-shift/checkpoints.sqlite` records the workflow's successful stage boundaries synchronously, using the pattern from Omega's [crash-safe workflow cookbook](https://docs.futureagi.com/docs/omega/cookbook/39-crash-safe-workflow/). Like the [nightly scheduled agent cookbook](https://docs.futureagi.com/docs/omega/cookbook/41-nightly-scheduled-agent/), Night Shift uses a stable key to avoid scheduling the same work twice, but does not add a scheduler. Each new workflow gets a UUID; the same UUID identifies the report, log, and evidence after resume. JSONL events go to `runs/<run-id>/events.jsonl`. The `go-race-*.json` artifacts alongside it contain stdout, stderr, subprocess exit code/signal, timestamps, duration, and parsed evidence. Runtime files are ignored by Git. The SonarQube configuration and GitHub Actions workflow are unchanged.
 
@@ -53,9 +53,53 @@ The test waits for the Go result to be checkpointed, sends `SIGKILL`, then simul
 
 Run the complete suite with `npm test`. To see the expected bare Go failure, run `(cd fixtures/racy-counter && go test -race -count=1 ./...)`.
 
-## Configuration
+## Generate a repair candidate
 
-Export settings from [`.env.example`](.env.example) as needed; the application does not load the existing `.env` automatically. The default `scripted` provider gives a deterministic summary through the real Omega runtime. Optional `local-chat` uses an already-running, unauthenticated Chat Completions endpoint on a loopback address.
+After `npm run build`, use a completed `RACE_DETECTED` investigation's `runId`:
+
+```sh
+npm run repair -- --run-id <investigation-run-id>
+```
+
+Repair loads the investigation from SQLite, checks the pinned fixture fingerprint, and groups conflicting accesses into one request. Only this command loads the repository's `.env` via Node when live generation is needed; exported variables take precedence. Set `NIGHT_SHIFT_REPAIR_PROVIDER=openrouter`, `NIGHT_SHIFT_REPAIR_MODEL=openrouter:openrouter/free`, and `OPENROUTER_API_KEY` locally. The first live generation sends the fixture source, test, and structured evidence to OpenRouter directly. There is no paid fallback or automatic retry. Up to two model attempts are permitted per investigation, one request per invocation. Each request has a 180-second deadline, a 5,120-token generation cap, and a 128 KiB HTTP response cap. It requests a 1,024-token reasoning budget, leaving room for 4,096 visible tokens when the upstream honors it. [OpenRouter can translate the budget to effort](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) for models that only support effort; the free router does not guarantee a hard reasoning cap. The request never sends both settings.
+
+A candidate contains only a replacement `counter.go` plus unchanged copies of `counter_test.go` and `go.mod` under `runs/<investigation-run-id>/repairs/<repair-id>/`. Night Shift checks syntax with `gofmt` but does not compile or execute the candidate. The report and SQLite record include the candidate source, unified diff, source fingerprints, explanation, and model details. SQLite records the finish reason and input, output, and reasoning tokens when reported, even for rejected attempts. A reply ending with `finish_reason: length` is recorded as `OUTPUT_TRUNCATED` and never published as a candidate, even if reasoning consumed the entire generation and there is no visible text. Verification remains `PENDING`. Repeating the command returns the stored candidate without an API key or another request once complete; interrupted runs reuse a generation that reached SQLite. The repair tests use scripted responses or a fake HTTP transport, never a live provider.
+
+## Verify a repair candidate
+
+Run `npm run verify -- --repair-id <repair-id>` after building. Export the settings below in your shell; `verify` does not load `.env`. Podman is the default and must run **rootless** on Linux, with subordinate UID/GID mappings and cgroup v2 CPU, memory/swap, and PID controls delegated to the user session. Do not use `sudo` for Podman. Docker is opt-in and uses the local Linux daemon at `/var/run/docker.sock`; Docker is not required for Podman.
+
+Prepare a trusted Go image with cgo and a C compiler. The examples allow the pull as an explicit setup step, then pin the local image ID (the commands for the two runtimes are alternatives):
+
+```sh
+# Podman (default)
+podman pull docker.io/library/golang:1.25-bookworm
+export NIGHT_SHIFT_CONTAINER_RUNTIME=podman
+id=$(podman image inspect --format '{{.Id}}' docker.io/library/golang:1.25-bookworm)
+export NIGHT_SHIFT_VERIFY_IMAGE="sha256:${id#sha256:}"
+
+# Docker (only if you use Docker instead)
+docker pull docker.io/library/golang:1.25-bookworm
+export NIGHT_SHIFT_CONTAINER_RUNTIME=docker
+export NIGHT_SHIFT_VERIFY_IMAGE=$(docker image inspect --format '{{.Id}}' docker.io/library/golang:1.25-bookworm)
+```
+
+You can also use a fully qualified name with a `@sha256:…` digest, already present in the selected runtime's local store. Mutable tags and short names are not accepted. Verification never pulls an image or switches runtimes. If Podman cannot enforce resource limits, check your user session's cgroup delegation; the verifier does not disable the limits to get a result.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `NIGHT_SHIFT_CONTAINER_RUNTIME` | `podman` | Select local rootless Podman or local Docker (`docker`) |
+| `NIGHT_SHIFT_VERIFY_IMAGE` | none | Trusted local image ID or fully qualified digest-pinned name |
+| `NIGHT_SHIFT_VERIFY_TIMEOUT_MS` | `120000` | Timeout per ordinary check (1,000–600,000 ms) |
+| `NIGHT_SHIFT_VERIFY_RACE_TIMEOUT_MS` | `180000` or the ordinary timeout, whichever is larger | Timeout for the repeated race check |
+
+Stages check integrity and isolation, then run `go build`, regression and functional tests, ten race-test repetitions, and `go vet`. The container has no network, application credentials, or runtime socket. It runs as a non-root UID with no added capabilities, no-new-privileges, and seccomp. Source and the container root filesystem are read-only; a bounded executable tmpfs holds the compiler cache and temporary race-test binaries. Each stage has CPU, memory/swap, PID, time, and output limits. An unavailable runtime, image, or isolation control yields `INCONCLUSIVE`; generated code never runs on the host. Results are saved as `runs/<verification-id>/verification.json`. Exit codes are 0 (`VERIFIED`), 2 (`REJECTED`), 3 (`INCONCLUSIVE`), and 1 for an invalid invocation or a workflow error. A verified result is evidence from these checks, not proof that no race is possible.
+
+Run `npm test` for the offline suite. After preparing the image with Podman, run `node --test dist/test/verify-podman.smoke.js` to exercise real rootless containers with the handwritten mutex repair and race-preserving candidate. The smoke test makes no model requests and never pulls images.
+
+## Investigation configuration
+
+Export investigation settings from [`.env.example`](.env.example) as needed; the investigation command does not load `.env` automatically. The default `scripted` provider gives a deterministic summary through the real Omega runtime. Optional `local-chat` uses an already-running, unauthenticated Chat Completions endpoint on a loopback address.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |

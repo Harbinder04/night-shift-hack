@@ -1,102 +1,52 @@
-import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
-import type { ProcessFailure, RaceEvidence, RaceIssue } from "../types.js";
+import type { RaceEvidence, RaceIssue } from "../types.js";
 import { classifyGoRace } from "./go-race-output.js";
+import { captureProcess, processUnavailable } from "./process.js";
+import { resolveTrustedExecutable, systemPath } from "./trusted-executable.js";
 
 const fixtureFiles = ["go.mod", "counter.go", "counter_test.go"] as const;
 const args = ["test", "-race", "-count=1", "./..."] as const;
 const outputLimit = 1024 * 1024;
 
-export async function readFixture(dir: string) {
+export function fixtureFingerprint(files: readonly { name: string; contents: Buffer }[]) {
   const hash = createHash("sha256");
+  for (const { name, contents } of files) hash.update(`${name}:${contents.length}:`).update(contents);
+  return hash.digest("hex");
+}
+
+export async function readFixture(dir: string) {
   const files = await Promise.all(fixtureFiles.map(async (name) => ({ name, contents: await readFile(join(dir, name)) })));
-  for (const { name, contents } of files) {
-    hash.update(`${name}:${contents.length}:`).update(contents);
-  }
-  const issue: RaceIssue = { kind: "go-data-race", fixture: "racy-counter", sourceDigest: hash.digest("hex") };
+  const issue: RaceIssue = { kind: "go-data-race", fixture: "racy-counter", sourceDigest: fixtureFingerprint(files) };
   return { files, issue };
 }
 
 export type Fixture = Awaited<ReturnType<typeof readFixture>>;
 
-type ProcessCapture = {
-  stdout: string;
-  stderr: string;
-  exitCode: number | null;
-  signal: NodeJS.Signals | null;
-  failure: ProcessFailure | null;
-  spawnError: string | null;
-};
-
-function execute(cwd: string, cacheDir: string, timeoutMs: number): Promise<ProcessCapture> {
-  return new Promise((done) => {
-    // The Go driver invokes compiler and test subprocesses. Kill the whole group on POSIX.
-    const group = process.platform !== "win32";
-    const child = spawn("go", args, {
-      cwd,
-      detached: group,
-      stdio: ["ignore", "pipe", "pipe"],
-      env: {
-        PATH: process.env.PATH,
-        SystemRoot: process.env.SystemRoot,
-        HOME: cwd,
-        USERPROFILE: cwd,
-        TMPDIR: join(cwd, ".tmp"),
-        TEMP: join(cwd, ".tmp"),
-        TMP: join(cwd, ".tmp"),
-        GOCACHE: cacheDir,
-        GOMODCACHE: join(cwd, ".modcache"),
-        GOENV: "off",
-        GOWORK: "off",
-        GOPROXY: "off",
-        GOSUMDB: "off",
-        GOTOOLCHAIN: "local",
-        CGO_ENABLED: "1",
-      },
-    });
-    const stdout: Buffer[] = [];
-    const stderr: Buffer[] = [];
-    let remaining = outputLimit;
-    let failure: ProcessFailure | null = null;
-    let spawnError: string | null = null;
-    function stop(reason: ProcessFailure) {
-      if (failure) return;
-      failure = reason;
-      if (child.pid === undefined) return;
-      try {
-        if (group) process.kill(-child.pid, "SIGKILL");
-        else child.kill("SIGKILL");
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
-      }
-    }
-    const timer = setTimeout(() => stop("timeout"), timeoutMs);
-    function collect(target: Buffer[], chunk: Buffer) {
-      if (remaining > 0) target.push(chunk.subarray(0, remaining));
-      remaining -= chunk.length;
-      if (remaining < 0) stop("output-limit");
-    }
-    child.stdout.on("data", (chunk: Buffer) => collect(stdout, chunk));
-    child.stderr.on("data", (chunk: Buffer) => collect(stderr, chunk));
-    child.on("error", (error: NodeJS.ErrnoException) => {
-      failure ??= "spawn-error";
-      spawnError = error.code ?? error.name;
-    });
-    child.once("close", (exitCode, signal) => {
-      clearTimeout(timer);
-      done({
-        stdout: Buffer.concat(stdout).toString("utf8"),
-        stderr: Buffer.concat(stderr).toString("utf8"),
-        exitCode: spawnError ? null : exitCode,
-        signal,
-        failure: failure ?? (signal ? "signal" : null),
-        spawnError,
-      });
-    });
+async function execute(cwd: string, cacheDir: string, timeoutMs: number) {
+  const go = resolveTrustedExecutable("go");
+  if (!go) return processUnavailable();
+  return captureProcess(go, args, {
+    cwd, timeoutMs, outputLimit,
+    env: {
+      PATH: systemPath,
+      HOME: cwd,
+      USERPROFILE: cwd,
+      TMPDIR: join(cwd, ".tmp"),
+      TEMP: join(cwd, ".tmp"),
+      TMP: join(cwd, ".tmp"),
+      GOCACHE: cacheDir,
+      GOMODCACHE: join(cwd, ".modcache"),
+      GOENV: "off",
+      GOWORK: "off",
+      GOPROXY: "off",
+      GOSUMDB: "off",
+      GOTOOLCHAIN: "local",
+      CGO_ENABLED: "1",
+    },
   });
 }
 

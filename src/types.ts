@@ -65,3 +65,79 @@ export type InvestigationReport = {
   evidence: RaceEvidence;
   summary: string;
 };
+
+export type RepairInput = {
+  investigationRunId: string;
+  outcome: "RACE_DETECTED";
+  originalFixtureDigest: string;
+  groups: (RaceFinding & { occurrences: number })[];
+  affectedLocations: RaceFrame[];
+  target: { file: "counter.go"; source: string };
+  readOnlyTest: { file: "counter_test.go"; source: string };
+};
+
+export type RepairOutput = {
+  rootCause: string;
+  repairStrategy: string;
+  explanation: string;
+  candidateSource: string;
+  potentialRisks: string[];
+};
+
+export type RepairUsage = {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+  reasoningTokens?: number;
+  cacheReadInputTokens?: number;
+  cacheWriteInputTokens?: number;
+};
+
+export type RepairModelReceipt = { actualModel: string | null; usage: RepairUsage | null; finishReason?: string };
+export type RepairGeneration = RepairModelReceipt & { output: RepairOutput; generatedAt: string };
+
+export type RepairReport = RepairOutput & RepairModelReceipt & {
+  investigationRunId: string;
+  repairId: string;
+  originalFixtureDigest: string;
+  originalSourceFingerprint: string;
+  candidateSourceFingerprint: string;
+  unifiedPatch: string;
+  candidateDirectory: string;
+  provider: string;
+  requestedModel: string;
+  generatedAt: string;
+  verificationStatus: "PENDING" | VerificationOutcome;
+};
+
+export type VerificationOutcome = "VERIFIED" | "REJECTED" | "INCONCLUSIVE";
+export type VerificationCheck = "build" | "test" | "race" | "vet";
+export type VerificationStage = "integrity" | "isolation" | VerificationCheck;
+export type VerificationStageResult = {
+  stage: VerificationStage;
+  command: string[] | null;
+  startedAt: string;
+  endedAt: string;
+  durationMs: number;
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  outcome: "PASSED" | "REJECTED" | "INCONCLUSIVE";
+  failure: string | null;
+  testPasses?: Record<string, number>;
+};
+
+export type VerificationReport = {
+  investigationRunId: string;
+  repairId: string;
+  verificationId: string;
+  originalDiagnosticOutcome: DiagnosticOutcome | null;
+  candidateSourceFingerprint: string | null;
+  stages: VerificationStageResult[];
+  checksNotRun: VerificationCheck[];
+  raceTestRepetitions: number;
+  outcome: VerificationOutcome;
+  durationMs: number;
+  failure: string | null;
+  execution: string;
+};

@@ -1,4 +1,4 @@
-import { relative, isAbsolute, sep } from "node:path";
+import { posix, win32 } from "node:path";
 import type { ProcessFailure, RaceAccess, RaceEvidence, RaceFinding } from "../types.js";
 
 type Capture = {
@@ -7,6 +7,37 @@ type Capture = {
   exitCode: number | null;
   failure: ProcessFailure | null;
 };
+
+function parseFrameLocation(line: string, cwd: string) {
+  // Peel off the optional offset, then split at the final colon so spaces and drive letters stay in the filename.
+  const lastSpace = line.lastIndexOf(" ");
+  const end = lastSpace >= 0 && /^\+0x[0-9a-f]+$/i.test(line.slice(lastSpace + 1)) ? lastSpace : line.length;
+  const colon = line.lastIndexOf(":", end - 1);
+  const lineNumber = line.slice(colon + 1, end);
+  if (colon < 2 || !/^\d+$/.test(lineNumber)) return undefined;
+  const prefix = line.slice(0, colon);
+  const file = prefix.trimStart() || prefix.slice(-1);
+  if (/[\r\n\u2028\u2029]/.test(file)) return undefined;
+
+  // Use the path syntax shown in the diagnostic, not the OS running the parser.
+  const windowsCwd = win32.isAbsolute(cwd) && !posix.isAbsolute(cwd);
+  const paths = win32.isAbsolute(file) && (!posix.isAbsolute(file) || (windowsCwd && file.startsWith("//"))) ? win32 : posix;
+  const samePathSyntax = paths === win32 ? windowsCwd : !windowsCwd;
+  if (!paths.isAbsolute(file) || !samePathSyntax) return { file, line: Number(lineNumber) };
+  const path = paths.relative(cwd, file);
+  const inside = !paths.isAbsolute(path) && path !== ".." && !path.startsWith(`..${paths.sep}`);
+  return { file: inside ? path : file, line: Number(lineNumber) };
+}
+
+function parsePackageResults(output: string) {
+  return output.split(/\r\n|[\r\n\u2028\u2029]/).flatMap((line) => {
+    const prefix = /^(ok|FAIL)[\t ]+(\S+)/.exec(line);
+    if (!prefix?.[1] || !prefix[2]) return [];
+    const tail = line.slice(prefix[0].length);
+    if (tail && !/^[\t ]/.test(tail)) return [];
+    return [{ status: prefix[1], name: prefix[2], detail: tail.replace(/^[\t ]+/, "") }];
+  });
+}
 
 function parseReports(text: string, cwd: string) {
   const races: RaceFinding[] = [];
@@ -33,11 +64,9 @@ function parseReports(text: string, cwd: string) {
         accesses.push(current);
         functionName = undefined;
       } else if (current && line.startsWith("  ")) {
-        const location = /^\s+(.+):(\d+)(?: \+0x[\da-f]+)?$/i.exec(line);
-        if (functionName && location?.[1] && location[2]) {
-          const path = isAbsolute(location[1]) ? relative(cwd, location[1]) : location[1];
-          const file = isAbsolute(path) || path === ".." || path.startsWith(`..${sep}`) ? location[1] : path;
-          current.frames.push({ function: functionName, file, line: Number(location[2]) });
+        const location = functionName ? parseFrameLocation(line, cwd) : undefined;
+        if (functionName && location) {
+          current.frames.push({ function: functionName, ...location });
           functionName = undefined;
         } else {
           functionName = line.trim();
@@ -58,8 +87,8 @@ export function classifyGoRace(
 ): Pick<RaceEvidence, "outcome" | "failure" | "races"> {
   const parsed = [parseReports(capture.stdout, cwd), parseReports(capture.stderr, cwd)];
   const output = `${capture.stdout}\n${capture.stderr}`;
-  const results = [...output.matchAll(/^(ok|FAIL)[\t ]+(\S+)(?:[\t ]+([^\r\n]*))?\r?$/gm)];
-  const packages = [...new Set(results.map((match) => match[2]))];
+  const results = parsePackageResults(output);
+  const packages = [...new Set(results.map(({ name }) => name))];
   const failedTests = [...new Set([...output.matchAll(/^[\t ]*--- FAIL: (\S+)/gm)].map((match) => match[1]))];
   const races = parsed.flatMap((stream) => stream.races).map((race) => {
     const frames = race.accesses.flatMap((access) => access.frames);
@@ -73,12 +102,12 @@ export function classifyGoRace(
   if (capture.failure) return { outcome: capture.failure === "timeout" ? "TIMEOUT" : "TOOL_ERROR", failure: capture.failure, races };
   if (races.length > 0) return { outcome: "RACE_DETECTED", failure: null, races };
   if (parsed.some((stream) => stream.sawWarning)) return { outcome: "TOOL_ERROR", failure: "incomplete-report", races };
-  if (capture.exitCode === 0 && results.some(([, result]) => result === "ok")) return { outcome: "CLEAN", failure: null, races };
+  if (capture.exitCode === 0 && results.some(({ status }) => status === "ok")) return { outcome: "CLEAN", failure: null, races };
   if (capture.exitCode !== 0) {
-    if (results.some(([, result, , detail]) => result === "FAIL" && /^\[(?:build|setup) failed\]/.test(detail ?? ""))) {
+    if (results.some(({ status, detail }) => status === "FAIL" && /^\[(?:build|setup) failed\]/.test(detail))) {
       return { outcome: "BUILD_FAILURE", failure: "build-failed", races };
     }
-    if (failedTests.length > 0 || results.some(([, result, , detail]) => result === "FAIL" && /^\d+(?:\.\d+)?s\b/.test(detail ?? ""))) {
+    if (failedTests.length > 0 || results.some(({ status, detail }) => status === "FAIL" && /^\d+(?:\.\d+)?s\b/.test(detail))) {
       return { outcome: "TEST_FAILURE", failure: "test-failed", races };
     }
   }

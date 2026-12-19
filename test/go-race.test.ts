@@ -47,6 +47,56 @@ void test("extracts conflicting accesses, source frames, and test context from p
   }]);
 });
 
+void test("parses stack locations containing spaces, drive letters, and hexadecimal offsets with LF or CRLF", () => {
+  const cases = [
+    { cwd: "/checkout with spaces", path: "/checkout with spaces/counter file.go", expected: "counter file.go" },
+    { cwd: "C:\\checkout with spaces", path: "C:\\checkout with spaces\\counter file.go", expected: "counter file.go" },
+    { cwd: "C:\\checkout with spaces", path: "D:\\other checkout\\counter file.go", expected: "D:\\other checkout\\counter file.go" },
+    { cwd: root, path: "C:\\other checkout\\counter file.go", expected: "C:\\other checkout\\counter file.go" },
+  ];
+  for (const { cwd, path, expected } of cases) for (const eol of ["\n", "\r\n"]) {
+    const stdout = `${race.replaceAll("/fixture/counter.go", path).replace("+0x2b", "+0X2B").replace(" +0x4d", "")}\nFAIL\t${pkg}\t0.012s\n`
+      .replaceAll("\n", eol);
+    const result = classifyGoRace({ stdout, stderr: "", exitCode: 1, failure: null }, cwd);
+    assert.equal(result.outcome, "RACE_DETECTED");
+    const testFile = cwd === root ? "counter_test.go" : "/fixture/counter_test.go";
+    assert.deepEqual(result.races[0]?.accesses.map(({ frames }) => frames.map(({ file, line }) => ({ file, line }))),
+      [[{ file: expected, line: 9 }, { file: testFile, line: 19 }], [{ file: expected, line: 9 }]]);
+  }
+});
+
+void test("keeps package attribution and build/setup failure precedence with multiple result lines", () => {
+  const capture = { stdout: `${race}\nFAIL\t${pkg}\t0.012s\r\n`, stderr: "", exitCode: 1, failure: null };
+  const duplicate = classifyGoRace({ ...capture, stderr: `FAIL ${pkg}\n` }, root);
+  assert.equal(duplicate.races[0]?.package, pkg);
+  const mixed = classifyGoRace({ ...capture, stderr: `ok\t${pkg}/helper\t(cached)\r\n` }, root);
+  assert.equal(mixed.races[0]?.package, null);
+  assert.equal(mixed.races[0]?.test, "TestConcurrentIncrement");
+
+  for (const detail of ["[build failed]", "[setup failed]"]) {
+    const result = classifyGoRace({ ...capture, stdout: `ok\t${pkg}/helper\t0.001s\r\nFAIL\t${pkg}/test\t1s\r\n`,
+      stderr: `FAIL \t${pkg}\t ${detail}\r\n` }, root);
+    assert.equal(result.outcome, "BUILD_FAILURE");
+    assert.equal(result.failure, "build-failed");
+  }
+});
+
+void test("handles malformed and whitespace-heavy frame and package lines", () => {
+  const padding = " \t".repeat(32_768);
+  const noisyRace = race.replace("      /fixture/counter.go:9 +0x2b", `  ${padding}not a source location\n  /fixture/counter.go:9 +0xZZ`);
+  const capture = { stdout: `${noisyRace}\nFAIL${padding}\nFAIL${padding}${pkg}${padding}0.012s\n`, stderr: "", exitCode: 1, failure: null };
+  const completed = classifyGoRace(capture, root);
+  assert.equal(completed.outcome, "RACE_DETECTED");
+  assert.equal(completed.races[0]?.package, pkg);
+  assert.equal(completed.races[0]?.accesses[0]?.frames.some(({ file }) => file === "counter.go"), false);
+  assert.equal(completed.races[0]?.accesses[1]?.frames[0]?.file, "counter.go");
+  const incomplete = classifyGoRace({ ...capture, stdout: noisyRace.slice(0, noisyRace.lastIndexOf("\n==")) }, root);
+  assert.equal(incomplete.failure, "incomplete-report");
+  const malformed = classifyGoRace({ ...capture, exitCode: 0, stdout: `ok${padding}\nok\t${pkg}\u00a0(cached)\r\n` }, root);
+  assert.equal(malformed.outcome, "TOOL_ERROR");
+  assert.equal(malformed.failure, "unexpected-output");
+});
+
 void test("distinguishes successful tests, failed tests, build/setup failures, timeouts, and tool errors", () => {
   const capture = { stdout: "", stderr: "", exitCode: 1, failure: null };
   const cases = [

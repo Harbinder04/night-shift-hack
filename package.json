@@ -9,7 +9,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test dist/test/*.test.js",
-    "investigate": "node dist/src/cli.js"
+    "investigate": "node dist/src/cli.js",
+    "repair": "node dist/src/cli-repair.js",
+    "verify": "node dist/src/cli-verify.js"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
