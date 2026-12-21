@@ -2,6 +2,7 @@
   "name": "night-shift",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -17,20 +18,50 @@
   },
   "c8": {
     "all": true,
-    "src": ["dist-coverage/src"],
-    "include": ["dist-coverage/src/**/*.js", "src/**/*.ts"],
+    "src": [
+      "dist-coverage/src"
+    ],
+    "include": [
+      "dist-coverage/src/**/*.js",
+      "src/**/*.ts"
+    ],
     "exclude-after-remap": true,
-    "reporter": ["text", "lcovonly"],
+    "reporter": [
+      "text",
+      "lcovonly"
+    ],
     "temp-directory": "coverage/.v8"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
     "@future-agi/omega-memory": "1.5.0",
-    "@future-agi/omega-sdk": "1.5.0"
+    "@future-agi/omega-sdk": "1.5.0",
+    "lucide-react": "^0.577.0",
+    "prismjs": "^1.30.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@testing-library/react": "^16.3.0",
     "@types/node": "^24.0.0",
+    "@types/prismjs": "^1.26.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitest/coverage-v8": "4.1.12",
     "c8": "^12.0.0",
-    "typescript": "^5.9.3"
+    "jsdom": "^27.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.0",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "c8@^12.0.0": {
+      "test-exclude@8.0.0": {
+        "glob": "^14.0.9",
+        "minimatch": "^11.0.8"
+      }
+    }
   }
 }
