@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test, type TestContext } from "node:test";
 import { readDatabase } from "../src/dashboard/database.js";
+import { containsCredential } from "../src/dashboard/evidence.js";
 import { createDashboardServer } from "../src/dashboard/http.js";
 import { DashboardStore } from "../src/dashboard/store.js";
 import { OvernightStore } from "../src/overnight/store.js";
@@ -92,6 +93,15 @@ async function standaloneSeed({ db, artifact }: Fixture) {
   ].join("\n"));
   await artifact(orchestrationId, "events.jsonl", JSON.stringify({ runId: orchestrationId, event: "orchestration.resumed", timestamp: earlier }) + "\n");
 }
+
+void test("dashboard evidence rejects environment assignments, including across blank lines", () => {
+  for (const text of ["ABC=", "  export   NAME_2 = value", "Heading\r\n\texport\r\nNAME_2\r\n\r\n= value", "ABC\n\n= value"]) {
+    assert.equal(containsCredential(text), true, text);
+  }
+  for (const text of ["AB= value", "lowercase= value", "Heading ABC= value", "ABC\nheading\n= value", "ABC lower", " ABC ".repeat(1024)]) {
+    assert.equal(containsCredential(text), false, text.slice(0, 40));
+  }
+});
 
 void test("reads overnight metrics and scoped details from real read-only SQLite semantics", async (t) => {
   const state = await fixture(t);

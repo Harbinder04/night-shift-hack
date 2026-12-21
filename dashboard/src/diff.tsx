@@ -3,6 +3,7 @@ import Prism from "prismjs";
 import "prismjs/components/prism-go";
 import "prismjs/components/prism-typescript";
 import "prismjs/components/prism-json";
+import { ScrollFrame } from "./ui";
 
 export type DiffRow = { kind: "meta" | "hunk" | "context" | "added" | "removed"; before: number | null; after: number | null; text: string; mark: string; file: string | null };
 
@@ -57,7 +58,7 @@ function tokens(items: Array<string | Prism.Token>) {
 }
 
 export function UnifiedDiff({ patch, file }: { patch: string; file: string | null }) {
-  return <div className="scroll-frame diff-frame" role="region" aria-label="Unified diff, scrollable" tabIndex={0}>
+  return <ScrollFrame className="diff-frame" name="Unified diff">
     <table className="diff-table">
       <thead><tr><th scope="col" title="Before line number">Before</th><th scope="col" title="After line number">After</th><th scope="col">Patch</th></tr></thead>
       <tbody>{parseDiff(patch, file).map((row, index) => {
@@ -67,5 +68,5 @@ export function UnifiedDiff({ patch, file }: { patch: string; file: string | nul
         </tr>;
       })}</tbody>
     </table>
-  </div>;
+  </ScrollFrame>;
 }

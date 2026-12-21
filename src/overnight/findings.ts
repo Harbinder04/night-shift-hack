@@ -5,6 +5,7 @@ import type { LocalSnapshot } from "../tools/local-snapshot.js";
 import { localRace } from "../tools/package-telemetry.js";
 import type { ProcessCapture } from "../tools/process.js";
 import { SafeDirectory, UnsafeSourceError } from "../tools/safe-directory.js";
+import { compareCodeUnits } from "../tools/string-order.js";
 import type { InvestigationReport, RaceFinding, RaceFrame } from "../types.js";
 
 // Only normalize an entire single-statement method on a simple receiver, with a literal or its
@@ -33,9 +34,9 @@ export function conflictFingerprints(report: InvestigationReport, snapshot: Loca
       const enclosing = site && !site.offset ? frames.slice(frames.indexOf(site) + 1).find(({ offset }) => !!offset) : undefined;
       return JSON.stringify([operation, site?.file, site?.line, site?.function, site?.offset ?? null,
         enclosing ? [enclosing.file, enclosing.line, enclosing.function, enclosing.offset] : site?.offset ? null : report.runId]);
-    }).sort();
+    }).sort(compareCodeUnits);
     return digest(["overnight-conflict-v2", evidence.issue.sourceDigest, signature]);
-  }))].sort();
+  }))].sort(compareCodeUnits);
 }
 
 export function investigationFingerprints(report: InvestigationReport, snapshot: LocalSnapshot, runsDir: string) {

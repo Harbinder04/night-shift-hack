@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseDiff, UnifiedDiff } from "./diff";
 
@@ -25,6 +25,14 @@ describe("unified diff", () => {
     expect(within(diff).getAllByText("var", { selector: ".token.keyword" })).toHaveLength(2);
     expect(within(diff).getByText('"<img src=none>"')).toBeTruthy();
     expect(container.querySelector("img")).toBeNull();
-    expect(diff.getAttribute("tabindex")).toBe("0");
+    expect(diff.tabIndex).toBe(-1);
+    const focus = screen.getByRole("button", { name: "Focus scroll area: Unified diff" });
+    expect(focus.tagName).toBe("BUTTON");
+    expect(focus.getAttribute("aria-controls")).toBe(diff.id);
+    expect(document.getElementById(focus.getAttribute("aria-describedby")!)?.textContent).toMatch(/arrow keys.*Tab/);
+    focus.focus();
+    expect(document.activeElement).toBe(focus);
+    fireEvent.click(focus);
+    expect(document.activeElement).toBe(diff);
   });
 });

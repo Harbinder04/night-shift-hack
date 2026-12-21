@@ -4,6 +4,7 @@ import { renameSync } from "node:fs";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { readFixture, type Fixture } from "../tools/go-race.js";
+import { hasUnsupportedCandidateSource } from "../tools/go-source-policy.js";
 import { compareCodeUnits } from "../tools/string-order.js";
 import { resolveTrustedExecutable } from "../tools/trusted-executable.js";
 import type { InvestigationReport, LocalRepairInput, RaceFinding, RaceFrame, RepairInput } from "../types.js";
@@ -183,7 +184,7 @@ export async function validateCandidate(original: string, candidate: string, sig
   if (!formatted.startsWith(packageLine, start) || skipTrivia(formatted, start + packageLine.length) === formatted.length ||
       Buffer.byteLength(formatted) > repairLimits.sourceBytes || hasDirective(formatted)) throw new RepairError("syntax", undefined, undefined, file);
   const baseline = await gofmt(original, signal, file);
-  if (localPackage && (/^\s*\/\/\s*line\s|\/\*line\s|^func TestMain\s*\(|^[\t ]*(?:import\s+)?(?:\w+\s+)?"C"/m.test(formatted) ||
+  if (localPackage && (hasUnsupportedCandidateSource(formatted) ||
       (formatted.match(/^func init\s*\(/gm)?.length ?? 0) > (baseline.match(/^func init\s*\(/gm)?.length ?? 0))) throw new RepairError("syntax", undefined, undefined, file);
   if (formatted === baseline) throw new RepairError("unchanged");
   return formatted;

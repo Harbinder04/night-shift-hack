@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, ArrowRight, Copy, Minus } from "lucide-react";
 
 export const NOT_RECORDED = "Not recorded";
@@ -36,6 +36,22 @@ export function RequestError({ error, pending, retry, stale }: { error: string; 
     <div>{stale && <strong>Could not refresh; showing the last saved response. </strong>}{error}</div>
     <button type="button" className="button button-small" disabled={pending} onClick={retry}>Retry <ArrowRight size={13} aria-hidden="true" /></button>
   </div>;
+}
+
+export function ScrollFrame({ name, className, children }: { name: string; className: string; children: ReactNode }) {
+  const id = useId();
+  const frame = useRef<HTMLElement>(null);
+  const instructionsId = `${id}-instructions`;
+  return <>
+    <div className="scroll-frame-controls">
+      <button type="button" className="button button-small" aria-controls={id} aria-describedby={instructionsId}
+        aria-label={`Focus scroll area: ${name}`} onClick={() => frame.current?.focus()}>Focus scroll area</button>
+      <span id={instructionsId} className="sr-only">Use the arrow keys to scroll after focusing the area. Press Tab to continue.</span>
+    </div>
+    <section ref={frame} id={id} className={`scroll-frame ${className}`} aria-label={`${name}, scrollable`} tabIndex={-1}>
+      {children}
+    </section>
+  </>;
 }
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "UTC" });

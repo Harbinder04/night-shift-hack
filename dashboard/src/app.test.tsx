@@ -99,6 +99,14 @@ describe("Night Shift dashboard", () => {
     expect(fetch.mock.calls.slice(beforeRefresh).map(([path]) => path)).toEqual(["/api/sessions", single, `${single}/checks?offset=0&limit=25`]);
   });
 
+  it("does not infer planned checks from a report with a malformed end time", async () => {
+    mockFetch((path) => path === reportURL ? json({ ...report, plannedEndAt: 0 }) : handlers(path));
+    render(<App />);
+    await screen.findByRole("region", { name: "Monitoring intervals, scrollable" });
+    expect(screen.getByText(/Intervals from the saved check records/)).toBeTruthy();
+    expect(screen.getByRole("progressbar", { name: "Investigations completed" }).hasAttribute("value")).toBe(false);
+  });
+
   it("paginates, applies URL-encoded filters, and dismisses focused check details by keyboard", async () => {
     const fetch = mockFetch((path) => path === pageURL ? pages([row], 30) : path.includes("offset=25") ? pages([row], 30) : path.includes("target=") && path.includes("state=") ? pages([]) : handlers(path));
     render(<App />);
@@ -156,6 +164,11 @@ describe("Night Shift dashboard", () => {
     render(<App />);
     await screen.findByText("30 intervals");
     const grid = screen.getByRole("region", { name: "Monitoring intervals, scrollable" });
+    const focusGrid = screen.getByRole("button", { name: "Focus scroll area: Monitoring intervals" });
+    expect(focusGrid.getAttribute("aria-controls")).toBe(grid.id);
+    expect(grid.tabIndex).toBe(-1);
+    fireEvent.click(focusGrid);
+    expect(document.activeElement).toBe(grid);
     expect(within(grid).getAllByRole("columnheader")).toHaveLength(31);
     expect(within(grid).getAllByRole("rowheader")).toHaveLength(2);
     for (const name of ["Clean", "Running", "Pending", "Execution failure"]) {
@@ -179,6 +192,12 @@ describe("Night Shift dashboard", () => {
     expect(document.activeElement).toBe(race);
     const history = screen.getByRole("heading", { name: "Investigation history" }).closest("details")!;
     history.open = true;
+    const historyFrame = within(history).getByRole("region", { name: "Package check results, scrollable" });
+    const focusHistory = within(history).getByRole("button", { name: "Focus scroll area: Package check results" });
+    expect(historyFrame.tabIndex).toBe(-1);
+    expect(focusHistory.getAttribute("aria-controls")).toBe(historyFrame.id);
+    fireEvent.click(focusHistory);
+    expect(document.activeElement).toBe(historyFrame);
     expect(within(history).getByText("queue.go:8")).toBeTruthy();
     expect(within(history).getByText("0 ms")).toBeTruthy();
   });

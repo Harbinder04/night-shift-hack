@@ -5,6 +5,7 @@ import { performance } from "node:perf_hooks";
 import type { LocalPackage, RaceEvidence, RaceIssue } from "../types.js";
 import type { ExecutionResult, VerificationExecutor } from "../verify/checks.js";
 import { makeVerificationWorkspace, raceSmokeCommand } from "../verify/harness.js";
+import { hasUnsupportedDiagnosticSource } from "./go-source-policy.js";
 import type { LocalSnapshot } from "./local-snapshot.js";
 import { localRace, sourceMount } from "./package-telemetry.js";
 import { compareCodeUnits } from "./string-order.js";
@@ -80,7 +81,7 @@ export async function diagnoseLocal(snapshot: LocalSnapshot, options: { runDir: 
     : capture.failure ? stop(capture.failure, "The restricted Go command could not complete within its execution limits.") : undefined;
   try {
     for (const { name, contents } of snapshot.files) {
-      if (name.endsWith(".go") && /^(?:\s*\/\/\s*(?:go:(?:build|embed|linkname)\b|\+build\b|line\s)|\s*func\s+TestMain\s*\()|\/\*line\s/m.test(contents.toString("utf8"))) {
+      if (name.endsWith(".go") && hasUnsupportedDiagnosticSource(contents.toString("utf8"))) {
         return await stop("unsupported-package", "Select a package without explicit build tags, embedded files, source remapping, linkname directives or TestMain hooks.");
       }
     }

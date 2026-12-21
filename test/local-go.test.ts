@@ -122,6 +122,33 @@ void test("changed sources or checkout begin a fresh run; prepared dependencies 
   assert.deepEqual((await readdir(options.repo)).sort(), ["go.mod", "internal"]);
 });
 
+void test("rejects unsupported Go directives and TestMain before starting package discovery", async (t) => {
+  const project = projects[0];
+  for (const [label, source] of [
+    ["build tag", "//go:build linux\n"],
+    ["legacy build tag", "//\t+build linux\n"],
+    ["embed directive", "\t//go:embed data\r\n"],
+    ["linkname directive", "//go:linkname alias example.alias\n"],
+    ["line comment remapping", "\t//line original.go:10\n"],
+    ["inline block remapping", "var value = /*line original.go:10*/ 1\n"],
+    ["indented TestMain", "\tfunc\tTestMain (m *testing.M) {}\n"],
+  ] as const) await t.test(label, async (sub) => {
+    const options = await setup(sub, project);
+    const path = join(options.repo, project.file);
+    await writeFile(path, await readFile(path, "utf8") + "\n" + source);
+    const report = await runNightShift({ ...options, local: readLocalSnapshot(options.repo, project.packageDir),
+      executor: { id: "no-execution", execute: forbidden }, repairProvider: offlineRepair(forbidden) });
+    assert.equal(report.failure?.code, "unsupported-package", JSON.stringify(report.failure));
+  });
+
+  const options = await setup(t, project);
+  const path = join(options.repo, project.file);
+  await writeFile(path, await readFile(path, "utf8") + "\n//go:builder\n// +builder\n//lineage\nfunc TestMainHelper() {}\n");
+  const report = await runNightShift({ ...options, local: readLocalSnapshot(options.repo, project.packageDir),
+    executor: localExecutor(project, { baseline: "pass" }), repairProvider: offlineRepair(forbidden) });
+  assert.equal(report.outcome, "CLEAN");
+});
+
 void test("missing tests, unresolved dependencies, multiple targets, and no isolation stop before generation", async (t) => {
   const project = projects[1];
   const cases = [

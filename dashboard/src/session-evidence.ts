@@ -15,7 +15,7 @@ const safeFile = (value: unknown): value is string => typeof value === "string" 
 export function readSchedule(value: unknown, session: SessionDetail) {
   const report = object(value);
   const start = Date.parse(session.startedAt ?? "");
-  const end = typeof report.plannedEndAt === "string" ? Date.parse(report.plannedEndAt) : NaN;
+  const end = typeof report.plannedEndAt === "string" ? Date.parse(report.plannedEndAt) : Number.NaN;
   const step = report.intervalMs;
   if (report.schemaVersion !== 1 || report.sessionId !== session.id || report.sessionKey !== session.label ||
       typeof report.startedAt !== "string" || Date.parse(report.startedAt) !== start ||

@@ -174,8 +174,9 @@ select:hover { border-color: #536459; }
 .filters label { display: flex; align-items: center; gap: .45rem; min-width: 0; color: var(--muted); font-size: .8rem; font-weight: 620; }
 .filters select { width: min(26vw, 220px); text-overflow: ellipsis; }
 .filters label:last-child select { width: 9rem; }
+.scroll-frame-controls { display: flex; justify-content: flex-end; padding: .35rem .9rem; }
 .scroll-frame { overflow: auto; max-width: 100%; }
-.scroll-frame:focus-visible { outline-offset: -3px; }
+.scroll-frame:focus { outline: 2px solid var(--green); outline-offset: -3px; }
 .timeline-frame { border-radius: 0 0 8px 8px; }
 .timeline-table, .diff-table { width: 100%; border-collapse: collapse; text-align: left; }
 .timeline-table th { color: var(--muted); font-size: .77rem; font-weight: 650; white-space: nowrap; }

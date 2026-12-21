@@ -29,7 +29,7 @@ void test("counts tally's read/write and write/write observations of one compoun
   const mixed = conflict(read, write);
   const both = conflict(write, { ...write, goroutine: "goroutine 9" });
   const keys = conflictFingerprints(report(), snapshot, [mixed, both]);
-  assert.equal(keys.length, 1);
+  assert.deepEqual(keys, ["9dcdc263714e6bb56c7cb8949fb87106bde149460c48296ba99eeb74ed6bca3c"]);
   assert.deepEqual(conflictFingerprints(report(), snapshot, [mixed]), keys);
   assert.deepEqual(conflictFingerprints(report(), snapshot, [both]), keys);
   assert.deepEqual(conflictFingerprints(report(), snapshot, [{ ...mixed, test: null, accesses: [write, read] }, mixed]), keys);
@@ -45,7 +45,11 @@ void test("keeps distinct pairings, offsets and operations separate when a sourc
   const c = conflict(access("write", "+0xce"), access("write", "+0xce"));
   const keys = [a, b, c].map((race) => conflictFingerprints(report(), snapshot, [race])[0]);
   assert.equal(new Set(keys).size, 3);
-  assert.deepEqual(conflictFingerprints(report(), snapshot, [b, { ...a, accesses: a.accesses.toReversed() }, c, a]), keys.toSorted());
+  assert.deepEqual(conflictFingerprints(report(), snapshot, [b, { ...a, accesses: a.accesses.toReversed() }, c, a]), [
+    "06f91fcd2bc115c6989923f95ec4c89b968421095a56786aead2273b479be02a",
+    "4c6a146c388adeef8c60021d70c87ecfa1235af4eb2397d9bb84f8e56f029e2f",
+    "bb410d47511b2d6c4096a781cd919c2a9b1a1c0c849b2dfcbc1a72a2817afdd4",
+  ]);
   for (const line of ["func (a *Accumulator) Add(n int) { a.total += global }", "func (a *Accumulator) Add(n int) { a.total += a.other }"]) {
     assert.equal(conflictFingerprints(report(), source(line), [a, c]).length, 2);
   }

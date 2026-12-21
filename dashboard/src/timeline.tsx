@@ -2,7 +2,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ListFilter, ListTree } from "lu
 import type { CheckPage, CheckState } from "../../src/dashboard/contract";
 import { PAGE_SIZE } from "./data";
 import { cellStates } from "./monitoring";
-import { Badge, checkStates, count, duration, elapsed, Empty, label, Loading, quantity, RequestError, ShortId, Timestamp } from "./ui";
+import { Badge, checkStates, count, duration, elapsed, Empty, label, Loading, quantity, RequestError, ScrollFrame, ShortId, Timestamp } from "./ui";
 
 interface TimelineProps {
   standalone: boolean;
@@ -45,7 +45,7 @@ export function InvestigationHistory({ standalone, locations, page, error, pendi
     {error && <RequestError error={error} pending={pending} retry={refresh} stale={page !== null} />}
     {!page && !error && <Loading>Loading package checks…</Loading>}
     {page && (page.rows.length === 0 ? <Empty>{target || state ? "No checks match these filters." : "No package checks recorded."}</Empty> :
-      <div className="scroll-frame timeline-frame" role="region" aria-label="Package check results, scrollable" tabIndex={0}>
+      <ScrollFrame className="timeline-frame" name="Package check results">
         <table className="timeline-table">
           <thead><tr><th scope="col">Package / check</th><th scope="col">Outcome</th><th scope="col">{standalone ? "Started" : "Due / started"} (UTC)</th><th scope="col">Duration</th></tr></thead>
           <tbody>{page.rows.map((row) => {
@@ -66,7 +66,7 @@ export function InvestigationHistory({ standalone, locations, page, error, pendi
             </tr>;
           })}</tbody>
         </table>
-      </div>)}
+      </ScrollFrame>)}
     <nav className="pagination" aria-label="Check pages">
       <span className="muted small" role="status">{range}</span>
       <div><button type="button" className="button button-small" aria-disabled={!hasPrevious} onClick={() => { if (hasPrevious) selectOffset(Math.max(0, offset - PAGE_SIZE)); }}><ChevronLeft size={15} aria-hidden="true" /> Previous</button>

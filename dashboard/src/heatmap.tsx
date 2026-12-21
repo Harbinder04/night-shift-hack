@@ -4,7 +4,7 @@ import type { CheckDetail, CheckPage, CheckRow, SessionDetail } from "../../src/
 import { checkPath, useResource } from "./data";
 import { cellStates, type CellState, monitoringGrid } from "./monitoring";
 import { persistedLocations, type Schedule } from "./session-evidence";
-import { Empty, label, Loading, quantity, RequestError, Timestamp } from "./ui";
+import { Empty, label, Loading, quantity, RequestError, ScrollFrame, Timestamp } from "./ui";
 
 const intervalPage = 36;
 const utcTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
@@ -66,7 +66,7 @@ export function Heatmap({ base, session, schedule, page, pending, error, refresh
     {!page && !error && <Loading>Loading monitoring intervals…</Loading>}
     {page && (!grid || !dates.length ? <Empty>No timed monitoring checks are saved yet.</Empty> : <>
       <ul className="heat-legend" aria-label="Timeline legend">{legend.map((state) => <li key={state}><Marker state={state} />{cellStates[state].label}</li>)}</ul>
-      <div className="heatmap-frame scroll-frame" role="region" aria-label="Monitoring intervals, scrollable" tabIndex={0}>
+      <ScrollFrame className="heatmap-frame" name="Monitoring intervals">
         <table className="heatmap">
           <thead><tr><th scope="col" className="heat-target">Package</th>{dates.map((at) => <th key={at} scope="col"><time dateTime={new Date(at).toISOString()} title={new Date(at).toISOString()}>{utcTime.format(at)}</time></th>)}</tr></thead>
           <tbody>{grid.targets.map((target) => <tr key={target}><th scope="row" className="heat-target" title={target}>{target}</th>
@@ -84,7 +84,7 @@ export function Heatmap({ base, session, schedule, page, pending, error, refresh
               })}</div> : <span className="heat-blank" title={cellStates[blank].label} onMouseEnter={() => setHover(null)}><Marker state={blank} /><span className="sr-only">{cellStates[blank].label}</span></span>}</td>;
             })}</tr>)}</tbody>
         </table>
-      </div>
+      </ScrollFrame>
       <div className="heat-notes small muted">
         {hint && <CheckHint hint={hint} locations={locations} loading={lookup.pending || (selected === hint.row.id && !detail)} failed={lookup.error !== null} />}
         <p>Scroll across intervals. Select a saved check for details. Blank cells have no saved result.</p>

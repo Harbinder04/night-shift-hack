@@ -262,6 +262,23 @@ void test("validates trivia and rejects directives while allowing ordinary comme
   });
 });
 
+void test("preserves local candidate restrictions after formatting", async (t) => {
+  const original = "package sample\n\nvar original int\n";
+  const signal = new AbortController().signal;
+  const valid = "package sample\n\n// lineage is an ordinary comment.\nvar candidate = 1\n";
+  assert.equal(await validateCandidate(original, valid, signal, "sample", "sample.go"), valid);
+  for (const [label, source] of [
+    ["line comment remapping", "//line original.go:10\nvar candidate = 1\n"],
+    ["inline block remapping", "var candidate = /*line original.go:10*/ 1\n"],
+    ["TestMain", "func TestMain(m *testing.M) {}\n"],
+    ["init hook", "func init() {}\n"],
+    ["cgo import", 'import "C"\n'],
+    ["aliased cgo import in a block", 'import (\n\talias "C"\n)\n'],
+  ] as const) await t.test(label, async () => {
+    await assert.rejects(validateCandidate(original, "package sample\n\n" + source, signal, "sample", "sample.go"), /not a valid sample.go/);
+  });
+});
+
 void test("rejects non-race or unknown runs and a mismatched fixture fingerprint before inference", async (t) => {
   const provider = functionModel({ id: providerId, respond: failIfCalled });
   const clean = await setup(t, "CLEAN");

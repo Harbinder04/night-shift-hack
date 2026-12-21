@@ -5,7 +5,6 @@ const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 const hash = /^[a-f\d]{64}$/i;
 const secretPattern = /\b(?:sk-(?:or-v1-|proj-)?[\w-]{20,}|(?:gh[pousr]|sqa|squ|sqp|glpat|xox[baprs])[_-][\w-]{15,}|AKIA[A-Z0-9]{16}|bearer\s+[\w./+~=-]{12,})\b|-----BEGIN [^-\r\n]{0,48}PRIVATE KEY-----|:\/\/[^\s/:@]+:[^\s/@]+@/i;
 const secretAssignment = /\b\w*(?:token|secret|password|passwd|api_?key|private_?key|credential)s?\s*=\s*["']?[^\s"'`\],}]{4,}|["'](?:\w*_(?:token|secret|password)|token|secret|password|api_?key)["']\s*:\s*["']/i;
-const envAssignment = /(?:^|\n)\s*(?:export\s+)?[A-Z][A-Z\d_]{2,}\s*=/;
 const deniedKey = /^(?:authorization|headers?|raw.*|environment|env|credentials?|secrets?|password|token|.*_token|.*api_?key|lease_?token|stdout|stderr|command|candidateSource|unifiedPatch)$/i;
 // Compare only known inherited credentials; never load an environment file or serialize process.env.
 const credentialNames = ["OPENROUTER_API_KEY", "NIGHT_SHIFT_SONAR_TOKEN", "SONAR_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"] as const;
@@ -13,8 +12,27 @@ const blockedText = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\
 const decoder = new TextDecoder("utf-8", { fatal: true });
 export const reportLimit = 8 * 1024 * 1024;
 
+function hasEnvAssignment(value: string): boolean {
+  let awaitingEquals = false;
+  for (let start = 0; start < value.length;) {
+    const newline = value.indexOf("\n", start);
+    const end = newline === -1 ? value.length : newline;
+    const line = value.slice(start, end).trim();
+    start = end + 1;
+    if (!line) continue;
+    if (awaitingEquals && line.startsWith("=")) return true;
+    const assignment = line.startsWith("export") && /\s/.test(line.charAt(6)) ? line.slice(6).trimStart() : line;
+    const name = /^[A-Z][A-Z\d_]{2,}/.exec(assignment)?.[0];
+    const rest = name ? assignment.slice(name.length).trimStart() : null;
+    if (rest?.startsWith("=")) return true;
+    // The original whitespace allowance permits the equals sign on a later line.
+    awaitingEquals = rest === "";
+  }
+  return false;
+}
+
 export function containsCredential(value: string) {
-  return blockedText.test(value) || secretPattern.test(value) || secretAssignment.test(value) || envAssignment.test(value) || credentialNames.some((name) => {
+  return blockedText.test(value) || secretPattern.test(value) || secretAssignment.test(value) || hasEnvAssignment(value) || credentialNames.some((name) => {
     const credential = process.env[name]?.trim();
     return Boolean(credential && value.includes(credential));
   });
