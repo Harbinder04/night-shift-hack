@@ -15,22 +15,18 @@
     "repair": "node dist/src/cli-repair.js",
     "verify": "node dist/src/cli-verify.js",
     "night-shift": "node dist/src/cli-night-shift.js",
-    "night-shift:overnight": "node dist/src/cli-overnight.js"
+    "night-shift:overnight": "node dist/src/cli-overnight.js",
+    "dashboard:build": "npm run build && tsc -p dashboard/tsconfig.json && vite build --config dashboard/vite.config.ts",
+    "dashboard": "node dist/src/dashboard/server.js",
+    "dashboard:test": "vitest run --config dashboard/vite.config.ts",
+    "dashboard:coverage": "vitest run --coverage --config dashboard/vite.config.ts"
   },
   "c8": {
     "all": true,
-    "src": [
-      "dist-coverage/src"
-    ],
-    "include": [
-      "dist-coverage/src/**/*.js",
-      "src/**/*.ts"
-    ],
+    "src": ["dist-coverage/src"],
+    "include": ["dist-coverage/src/**/*.js", "src/**/*.ts"],
     "exclude-after-remap": true,
-    "reporter": [
-      "text",
-      "lcovonly"
-    ],
+    "reporter": ["text", "lcovonly"],
     "temp-directory": "coverage/.v8"
   },
   "dependencies": {

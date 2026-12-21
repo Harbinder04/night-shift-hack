@@ -51,6 +51,9 @@ jobs:
       - name: Build and run offline tests with coverage
         run: npm run test:coverage
 
+      - name: Build the dashboard and run frontend tests with coverage
+        run: npm run dashboard:build && npm run dashboard:coverage
+
       - name: Verify LCOV maps to the TypeScript sources
         shell: bash
         run: |
@@ -59,11 +62,17 @@ jobs:
           import assert from 'node:assert/strict';
           import { globSync, readFileSync } from 'node:fs';
 
-          const lcov = readFileSync('coverage/lcov.info', 'utf8');
-          const sources = [...lcov.matchAll(/^SF:(.*)$/gm)].map((match) => match[1]);
-          assert.ok(sources.length, 'LCOV contains no source files');
-          assert.deepEqual(sources.sort(), globSync('src/**/*.ts').sort(),
-            'LCOV must contain exactly the original production TypeScript sources');
+          function verify(report, expected) {
+            const lcov = readFileSync(report, 'utf8');
+            const sources = [...lcov.matchAll(/^SF:(.*)$/gm)].map((match) => match[1]);
+            assert.ok(sources.length, `${report} contains no source files`);
+            assert.deepEqual(sources.sort(), expected.sort(), `${report} must contain exactly the original production TypeScript sources`);
+          }
+          verify('coverage/lcov.info', globSync('src/**/*.ts'));
+          const frontend = globSync(['dashboard/src/**/*.ts', 'dashboard/src/**/*.tsx'], {
+            exclude: ['dashboard/src/**/*.test.ts', 'dashboard/src/**/*.test.tsx'],
+          });
+          verify('coverage/dashboard/lcov.info', frontend);
           EOF
 
       - name: Analyze with SonarQube Cloud and wait for the quality gate
