@@ -1,0 +1,21 @@
+package stats
+
+import "sync"
+
+type Window struct {
+	mu         sync.Mutex
+	count, sum int
+}
+
+func (w *Window) Observe(value int) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.count++
+	w.sum += value
+}
+
+func (w *Window) Summary() (count, sum int) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.count, w.sum
+}

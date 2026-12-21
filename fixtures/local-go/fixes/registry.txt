@@ -1,0 +1,20 @@
+package tracker
+
+import "sync"
+
+type Registry struct {
+	mu       sync.Mutex
+	finished uint64
+}
+
+func (r *Registry) RecordCompletion(job int) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.finished |= uint64(1) << job
+}
+
+func (r *Registry) Completed(job int) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.finished&(uint64(1)<<job) != 0
+}

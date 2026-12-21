@@ -1,0 +1,20 @@
+package tally
+
+import "sync"
+
+type Accumulator struct {
+	mu    sync.Mutex
+	total int
+}
+
+func (a *Accumulator) Add(n int) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.total += n
+}
+
+func (a *Accumulator) Total() int {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.total
+}

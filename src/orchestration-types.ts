@@ -1,4 +1,5 @@
 import type { RetryDecision } from "./repair/recovery.js";
+import type { SonarEvidence } from "./sonar/evidence.js";
 import type { DiagnosticOutcome, RepairUsage, VerificationReport, VerificationStageResult } from "./types.js";
 
 export type OrchestrationStage = "investigate" | "repair" | "verify" | "report";
@@ -8,7 +9,8 @@ export type OrchestrationFailure = { stage: ChildStage; code: string; reason: st
 export const runLabel = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 
 export type OrchestrationReport = {
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3 | 4;
+  package?: { repository: string; packageDir: string; modulePath?: string; importPath?: string; requiredTests?: string[] };
   orchestrationId: string;
   runKey: string;
   sourceFingerprint: string;
@@ -40,6 +42,7 @@ export type OrchestrationReport = {
     candidateFingerprint: string | null;
     patchArtifact: string | null;
     candidateId?: string;
+    targetFile?: string;
     provider: string;
     requestedModel: string;
     attempts: { attempt: number; status: string; actualModel: string | null; usage: RepairUsage | null; finishReason: string | null;
@@ -50,6 +53,7 @@ export type OrchestrationReport = {
     stages: Omit<VerificationStageResult, "stdout" | "stderr" | "command">[];
   }) | null;
   diagnostic: { before: DiagnosticOutcome | null; after: NonNullable<VerificationStageResult["diagnosticOutcome"]> | "NOT_RUN" };
+  sonar?: { observation: SonarEvidence | null; influence: { investigation: string; repair: string } };
   failure: OrchestrationFailure | null;
   recommendedAction: string;
   recovery?: {

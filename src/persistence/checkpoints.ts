@@ -4,15 +4,17 @@ import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { AgentWorkflowCheckpoint } from "@future-agi/omega-core";
 import type { ChildStage, OrchestrationReport, OrchestrationStage } from "../orchestration-types.js";
+import { reserveOvernight, type BudgetScope } from "../overnight/store.js";
 import { RepairError } from "../repair/config.js";
 import type { RetryDecision, RetryWindow } from "../repair/recovery.js";
+import { decodeSnapshot, encodeSnapshot, type LocalSnapshot } from "../tools/local-snapshot.js";
 import type {
   InvestigationReport, RepairGeneration, RepairModelReceipt, RepairOutput, RepairReport,
   VerificationReport, VerificationStageResult, WorkflowStage,
 } from "../types.js";
 
 export type Lease = { runId: string; token: string };
-type RunIdentity = { key: string; workflowVersion: string; fixtureDigest: string; configFingerprint: string };
+type RunIdentity = { key: string; workflowVersion: string; fixtureDigest: string; configFingerprint: string; snapshot?: LocalSnapshot };
 type SavedCheckpoint = { omegaRunId: string; checkpoint: AgentWorkflowCheckpoint };
 type RepairIdentity = { investigationRunId: string; workflowVersion: string; provider: string; requestedModel: string };
 type VerificationIdentity = {
@@ -198,12 +200,26 @@ export class CheckpointStore {
         CHECK (verification_status IN ('PENDING', 'VERIFIED', 'REJECTED', 'INCONCLUSIVE'))`);
     });
     this.migrateRecovery();
+    this.migrateSnapshots();
+  }
+
+  private migrateSnapshots() {
+    const ready = () => Number(this.db.prepare("PRAGMA user_version").get()?.user_version) >= 6;
+    if (ready()) return;
+    this.transaction(() => {
+      if (ready()) return;
+      this.db.exec("CREATE TABLE IF NOT EXISTS source_snapshots (snapshot_id TEXT PRIMARY KEY, contents_json TEXT NOT NULL)");
+      if (!this.db.prepare("PRAGMA table_info(runs)").all().some((row) => row.name === "snapshot_id")) {
+        this.db.exec("ALTER TABLE runs ADD COLUMN snapshot_id TEXT REFERENCES source_snapshots(snapshot_id)");
+      }
+      this.db.exec("PRAGMA user_version = 6");
+    });
   }
 
   private migrateRecovery() {
-    if (Number(this.db.prepare("PRAGMA user_version").get()?.user_version) > 5) throw new Error("Night Shift database schema is newer than this CLI.");
+    if (Number(this.db.prepare("PRAGMA user_version").get()?.user_version) > 6) throw new Error("Night Shift database schema is newer than this CLI.");
     const has = (table: string, column: string) => this.db.prepare(`PRAGMA table_info(${table})`).all().some((row) => row.name === column);
-    const ready = () => this.db.prepare("PRAGMA user_version").get()?.user_version === 5 &&
+    const ready = () => Number(this.db.prepare("PRAGMA user_version").get()?.user_version) >= 5 &&
       has("repair_attempts", "projection_json") && has("repair_checkpoints", "attempt") &&
       has("verification_runs", "candidate_id") && has("orchestrations", "manual_required");
     if (ready()) return;
@@ -246,7 +262,7 @@ export class CheckpointStore {
       add("verification_runs", "candidate_id", "TEXT REFERENCES repair_candidates(candidate_id)");
       add("orchestrations", "manual_required", "INTEGER NOT NULL DEFAULT 0");
       // Only backfill when upgrading; schema repair on an already-upgraded database must not mutate historical inputs.
-      if (this.db.prepare("PRAGMA user_version").get()?.user_version !== 5) this.db.exec(`
+      if (Number(this.db.prepare("PRAGMA user_version").get()?.user_version) < 5) this.db.exec(`
         INSERT OR IGNORE INTO repair_candidates (candidate_id, repair_id, attempt, fingerprint, validation, source, report_json)
         SELECT r.repair_id, r.repair_id, a.attempt, json_extract(r.report_json, '$.candidateSourceFingerprint'),
           'valid', json_extract(r.report_json, '$.candidateSource'), r.report_json FROM repairs r
@@ -267,6 +283,11 @@ export class CheckpointStore {
   }
 
   close() { this.db.close(); }
+
+  finishedOrchestration(id: string): OrchestrationReport | undefined {
+    const row = this.db.prepare("SELECT report_json FROM orchestrations WHERE orchestration_id = ? AND status = 'completed'").get(id);
+    return typeof row?.report_json === "string" ? JSON.parse(row.report_json) as OrchestrationReport : undefined;
+  }
 
   archivedOrchestration(key: string): OrchestrationReport | undefined {
     const row = this.db.prepare("SELECT report_json FROM orchestrations WHERE identity_key = ? AND status = 'completed'").get(key);
@@ -456,8 +477,10 @@ export class CheckpointStore {
 
   claim(identity: RunIdentity): { lease: Lease } | { report: InvestigationReport } {
     return this.transaction(() => {
-      const row = this.db.prepare("SELECT run_id, status, report_json, lease_expires_ms FROM runs WHERE run_key = ?")
+      const row = this.db.prepare("SELECT run_id, status, report_json, lease_expires_ms, snapshot_id FROM runs WHERE run_key = ?")
         .get(identity.key);
+      const snapshotId = identity.snapshot?.id ?? null;
+      if (row && row.snapshot_id !== snapshotId) throw new Error("Investigation snapshot identity changed.");
       if (row?.status === "succeeded") return { report: JSON.parse(String(row.report_json)) as InvestigationReport };
       const now = Date.now();
       if (typeof row?.lease_expires_ms === "number" && row.lease_expires_ms > now) {
@@ -467,9 +490,16 @@ export class CheckpointStore {
       const token = randomUUID();
       if (!row) {
         const timestamp = iso();
-        this.db.prepare(`INSERT INTO runs (run_id, run_key, workflow_version, fixture_digest, config_fingerprint,
-          status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'running', ?, ?)`)
-          .run(runId, identity.key, identity.workflowVersion, identity.fixtureDigest, identity.configFingerprint, timestamp, timestamp);
+        if (identity.snapshot) {
+          const contents = encodeSnapshot(identity.snapshot);
+          this.db.prepare("INSERT OR IGNORE INTO source_snapshots (snapshot_id, contents_json) VALUES (?, ?)").run(identity.snapshot.id, contents);
+          if (this.db.prepare("SELECT contents_json FROM source_snapshots WHERE snapshot_id = ?").get(identity.snapshot.id)?.contents_json !== contents) {
+            throw new Error("Stored source snapshot does not match the captured package.");
+          }
+        }
+        this.db.prepare(`INSERT INTO runs (run_id, run_key, workflow_version, fixture_digest, config_fingerprint, snapshot_id,
+          status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'running', ?, ?)`)
+          .run(runId, identity.key, identity.workflowVersion, identity.fixtureDigest, identity.configFingerprint, snapshotId, timestamp, timestamp);
       }
       this.db.prepare(`UPDATE runs SET status = 'running', invocations = invocations + 1,
         lease_token = ?, lease_expires_ms = ?, updated_at = ? WHERE run_id = ?`)
@@ -521,6 +551,14 @@ export class CheckpointStore {
   fail(lease: Lease) {
     this.db.prepare(`UPDATE runs SET status = 'failed', lease_token = NULL, lease_expires_ms = NULL, updated_at = ?
       WHERE run_id = ? AND lease_token = ?`).run(iso(), lease.runId, lease.token);
+  }
+
+  investigationSnapshot(runId: string): LocalSnapshot | undefined {
+    const run = this.db.prepare("SELECT snapshot_id FROM runs WHERE run_id = ?").get(runId);
+    if (run?.snapshot_id == null) return undefined;
+    const row = this.db.prepare("SELECT contents_json FROM source_snapshots WHERE snapshot_id = ?").get(run.snapshot_id);
+    if (typeof row?.contents_json !== "string") throw new Error("Stored package snapshot is missing.");
+    return decodeSnapshot(String(run.snapshot_id), row.contents_json);
   }
 
   completedInvestigation(runId: string): { fixtureDigest: string; report: InvestigationReport } {
@@ -580,7 +618,8 @@ export class CheckpointStore {
     if (result.changes !== 1) throw new Error("The repair lost its run lease.");
   }
 
-  takeRepairAttempt(lease: Lease, maximum: number, target: number, mode: RepairAttempt["mode"], automatic: boolean, now: number): number {
+  takeRepairAttempt(lease: Lease, maximum: number, target: number, mode: RepairAttempt["mode"], automatic: boolean, now: number,
+    session?: BudgetScope): number {
     return this.transaction(() => {
       this.renewRepair(lease);
       const previous = this.repairAttempts(lease.runId).at(-1);
@@ -592,6 +631,7 @@ export class CheckpointStore {
       const row = this.db.prepare(`UPDATE repairs SET attempts = attempts + 1, updated_at = ?
         WHERE repair_id = ? AND attempts < ? AND attempts = ? RETURNING attempts`).get(timestamp, lease.runId, maximum, target - 1);
       if (!row) throw new Error("Repair attempt budget exhausted for this investigation or request already reserved.");
+      if (session) reserveOvernight(this.db, session, lease.runId, target, now);
       this.db.prepare(`INSERT INTO repair_attempts (repair_id, attempt, status, started_at, inference_mode, automatic) VALUES (?, ?, 'running', ?, ?, ?)`)
         .run(lease.runId, Number(row.attempts), timestamp, mode, Number(automatic));
       return Number(row.attempts);

@@ -1,13 +1,21 @@
-import { closeSync, constants, fstatSync, lstatSync, openSync, readSync, readdirSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
 import { digest } from "../config.js";
 import type { CheckpointStore } from "../persistence/checkpoints.js";
 import { sha256, unifiedPatch, validRunId } from "../repair/candidate.js";
+import { RepairError } from "../repair/config.js";
+import { selectLocalTarget } from "../repair/local-target.js";
+import { checkSnapshotTree, type SnapshotFile } from "../tools/local-snapshot.js";
+import { localRace, validTestName } from "../tools/package-telemetry.js";
+import type { ProcessCapture } from "../tools/process.js";
+import type { LocalChecks } from "./checks.js";
 import { repairLimits } from "../repair/config.js";
 import { fixtureFingerprint } from "../tools/go-race.js";
 import { compareCodeUnits } from "../tools/string-order.js";
+import { SafeDirectory, UnsafeSourceError } from "../tools/safe-directory.js";
+export { SafeDirectory } from "../tools/safe-directory.js";
 import type { DiagnosticOutcome, RepairReport, VerificationStageResult } from "../types.js";
 
 const names = ["go.mod", "counter.go", "counter_test.go"] as const;
@@ -19,51 +27,6 @@ export const fixturePackage = "nightshift.example/racy-counter";
 class IntegrityError extends Error {}
 function requireEvidence(value: unknown, reason: string): asserts value {
   if (!value) throw new IntegrityError(reason);
-}
-
-export class SafeDirectory {
-  private constructor(private readonly fd: number) {}
-
-  static open(dir: string) {
-    if (process.platform !== "linux") throw new Error("Verification requires Linux secure filesystem primitives.");
-    const flags = constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW;
-    let fd = openSync(sep, flags);
-    try {
-      for (const component of resolve(dir).split(sep).filter(Boolean)) {
-        const next = openSync(`/proc/self/fd/${fd}/${component}`, flags);
-        closeSync(fd);
-        fd = next;
-      }
-      return new SafeDirectory(fd);
-    } catch (error) {
-      closeSync(fd);
-      throw error;
-    }
-  }
-
-  get path() { return `/proc/self/fd/${this.fd}`; }
-  close() { closeSync(this.fd); }
-
-  read(name: string, limit: number) {
-    requireEvidence(name !== "." && name !== ".." && /^[\w.-]+$/.test(name), "Unsafe evidence filename.");
-    const path = join(this.path, name);
-    // Avoid opening special devices; validate the opened descriptor again after the pathname check.
-    const entry = lstatSync(path, { bigint: true });
-    requireEvidence(entry.isFile(), `${name} must be a regular file, not a symlink.`);
-    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-    try {
-      const stat = fstatSync(fd, { bigint: true });
-      requireEvidence(stat.isFile() && stat.nlink === 1n && stat.size <= limit &&
-        stat.ino === entry.ino && stat.dev === entry.dev, `${name} is not a stable, bounded evidence file.`);
-      const bytes = Buffer.alloc(limit + 1);
-      let total = 0;
-      for (let count: number; total < bytes.length && (count = readSync(fd, bytes, total, bytes.length - total, null)) > 0;) total += count;
-      const after = fstatSync(fd, { bigint: true });
-      requireEvidence(BigInt(total) === stat.size && after.size === stat.size && after.ctimeNs === stat.ctimeNs,
-        `${name} changed while reading evidence.`);
-      return bytes.subarray(0, total);
-    } finally { closeSync(fd); }
-  }
 }
 
 function readSources(path: string) {
@@ -88,17 +51,22 @@ type Input = {
   candidateSourceFingerprint: string | null;
   stage: VerificationStageResult;
   inputSeal: string;
-  files?: VerifiedFile[];
+  files?: SnapshotFile[];
+  local?: LocalChecks;
 };
 
-export function inspectInputs(store: CheckpointStore, options: { repairId: string; candidateId?: string; fixtureDir: string; runsDir: string }): Input {
+export function inspectInputs(store: CheckpointStore, options: { repairId: string; candidateId?: string; fixtureDir: string; runsDir: string; allowLocal?: boolean }): Input {
   const { repairId, candidateId = repairId, fixtureDir, runsDir } = options;
   const record = store.repairForVerification(repairId, candidateId);
+  if (!options.allowLocal && store.investigationSnapshot(record.investigationRunId)) {
+    throw new Error("External candidates must be verified through night-shift with --repo and --package.");
+  }
   const startedAt = new Date().toISOString();
   const start = performance.now();
   let originalDiagnosticOutcome: DiagnosticOutcome | null = null;
   let candidateSourceFingerprint: string | null = null;
-  let files: VerifiedFile[] | undefined;
+  let files: SnapshotFile[] | undefined;
+  let local: LocalChecks | undefined;
   let inputSeal: string;
   let outcome: VerificationStageResult["outcome"] = "PASSED";
   let failure: string | null = null;
@@ -129,42 +97,62 @@ export function inspectInputs(store: CheckpointStore, options: { repairId: strin
       repair.candidateSource === generation.output.candidateSource && typeof repair.candidateSource === "string" &&
       Buffer.byteLength(repair.candidateSource) <= repairLimits.sourceBytes && sha256(repair.candidateSource) === candidateSourceFingerprint,
     "Candidate report does not match its persisted generation and fingerprint.");
-    requireEvidence(evidence.outcome === "RACE_DETECTED" && evidence.issue?.kind === "go-data-race" &&
-      evidence.issue.fixture === "racy-counter" && fingerprint.test(fixtureDigest) &&
-      evidence.issue.sourceDigest === fixtureDigest && repair.originalFixtureDigest === fixtureDigest &&
+    const snapshot = store.investigationSnapshot(runId);
+    requireEvidence(evidence.outcome === "RACE_DETECTED" && evidence.issue?.kind === "go-data-race" && fingerprint.test(fixtureDigest) &&
+      evidence.issue.sourceDigest === fixtureDigest && repair.originalFixtureDigest === fixtureDigest,
+    "Stored investigation does not document a race on the pinned source.");
+    if (!snapshot) requireEvidence(evidence.issue.fixture === "racy-counter" &&
       evidence.races?.some((race) => race.test === originalTest && race.package === fixturePackage &&
         race.accesses?.some((access) => access.frames?.some((frame) => frame.file === "counter.go"))),
     "Stored investigation does not document the expected counter race and fixture fingerprint.");
+    else requireEvidence(options.allowLocal, "External candidates must be verified through night-shift with --repo and --package.");
     requireEvidence(artifactName.test(evidence.artifact), "Investigation diagnostic artifact filename is invalid.");
     const runDir = SafeDirectory.open(join(runsDir, runId));
     try {
-      const artifact = JSON.parse(runDir.read(evidence.artifact, 8 * 1024 * 1024).toString("utf8"));
+      const artifact = JSON.parse(runDir.read(evidence.artifact, 8 * 1024 * 1024).toString("utf8")) as ProcessCapture & { evidence: unknown };
       requireEvidence(isDeepStrictEqual(artifact?.evidence, evidence) && artifact.exitCode === evidence.exitCode &&
-        typeof artifact.stdout === "string" && typeof artifact.stderr === "string" &&
-        /(?:^|\n)WARNING: DATA RACE\r?\n/.test(`${artifact.stdout}\n${artifact.stderr}`),
-      "Original diagnostic artifact does not match the completed investigation evidence.");
+        typeof artifact.stdout === "string" && typeof artifact.stderr === "string", "Original diagnostic artifact does not match the completed investigation evidence.");
+      if (snapshot) {
+        const selection = selectLocalTarget(evidence, snapshot);
+        const replay = localRace(artifact, selection.pkg);
+        requireEvidence(replay.outcome === "RACE_DETECTED" && isDeepStrictEqual(replay.races, evidence.races) &&
+          isDeepStrictEqual(replay.requiredTests, evidence.requiredTests), "Original Go race and test evidence could not be reproduced from the artifact.");
+      } else requireEvidence(/(?:^|\n)WARNING: DATA RACE\r?\n/.test(`${artifact.stdout}\n${artifact.stderr}`), "Original artifact does not contain a Go race report.");
     } finally { runDir.close(); }
-    const original = readSources(fixtureDir);
-    requireEvidence(fixtureFingerprint(original) === fixtureDigest, "Original fixture fingerprint mismatch.");
     const candidatePath = resolve(runsDir, runId, "repairs", candidateId);
     requireEvidence(repair.candidateDirectory === candidatePath, "Candidate directory does not match its canonical repair path.");
-    const candidate = readSources(candidatePath);
-    const originalSource = text(original[1]!.contents);
-    const candidateSource = text(candidate[1]!.contents);
-    requireEvidence(candidateSource === repair.candidateSource && sha256(candidateSource) === candidateSourceFingerprint,
-      "Candidate counter.go differs from the persisted candidate fingerprint or source.");
-    requireEvidence(candidateSource !== originalSource && sha256(originalSource) === repair.originalSourceFingerprint &&
-      unifiedPatch(originalSource, candidateSource) === repair.unifiedPatch, "Candidate patch does not match the persisted source evidence.");
-    for (const index of [0, 2]) requireEvidence(candidate[index]!.contents.equals(original[index]!.contents),
-      `Candidate ${candidate[index]!.name} was modified.`);
-    files = candidate;
-    inputSeal = digest(["validated", fixtureDigest, fixtureFingerprint(candidate), evidence]);
+    if (snapshot) {
+      const { file, pkg, required } = selectLocalTarget(evidence, snapshot);
+      requireEvidence(repair.targetFile === file && required.every(validTestName), "Candidate target or required tests changed.");
+      const source = text(snapshot.files.find(({ name }) => name === file)!.contents);
+      requireEvidence(sha256(source) === repair.originalSourceFingerprint && source !== repair.candidateSource &&
+        unifiedPatch(source, repair.candidateSource, file) === repair.unifiedPatch, "Candidate patch does not match the pinned implementation file.");
+      const candidate = snapshot.files.map((entry) => entry.name === file ? { name: file, contents: Buffer.from(repair.candidateSource) } : entry);
+      checkSnapshotTree(candidatePath, candidate);
+      local = { packageDir: snapshot.packageDir, pkg, required };
+      inputSeal = digest(["local-validated", snapshot.id, file, candidateSourceFingerprint, local, evidence]);
+      files = candidate;
+    } else {
+      const original = readSources(fixtureDir);
+      requireEvidence(fixtureFingerprint(original) === fixtureDigest, "Original fixture fingerprint mismatch.");
+      const candidate = readSources(candidatePath);
+      const originalSource = text(original[1]!.contents);
+      const candidateSource = text(candidate[1]!.contents);
+      requireEvidence(candidateSource === repair.candidateSource && sha256(candidateSource) === candidateSourceFingerprint,
+        "Candidate counter.go differs from the persisted candidate fingerprint or source.");
+      requireEvidence(candidateSource !== originalSource && sha256(originalSource) === repair.originalSourceFingerprint &&
+        unifiedPatch(originalSource, candidateSource) === repair.unifiedPatch, "Candidate patch does not match the persisted source evidence.");
+      for (const index of [0, 2]) requireEvidence(candidate[index]!.contents.equals(original[index]!.contents),
+        `Candidate ${candidate[index]!.name} was modified.`);
+      files = candidate;
+      inputSeal = digest(["validated", fixtureDigest, fixtureFingerprint(candidate), evidence]);
+    }
   } catch (error) {
     const code = (error as NodeJS.ErrnoException)?.code;
-    if (error instanceof IntegrityError || error instanceof SyntaxError || error instanceof TypeError ||
+    if (error instanceof IntegrityError || error instanceof UnsafeSourceError || error instanceof RepairError || error instanceof SyntaxError || error instanceof TypeError ||
         code === "ENOENT" || code === "ENOTDIR" || code === "ELOOP") {
       outcome = "REJECTED";
-      failure = error instanceof IntegrityError ? error.message : "Required investigation or candidate evidence is missing, malformed, or uses an unsafe path.";
+      failure = error instanceof IntegrityError || error instanceof UnsafeSourceError || error instanceof RepairError ? error.message : "Required investigation or candidate evidence is missing, malformed, or uses an unsafe path.";
     } else {
       outcome = "INCONCLUSIVE";
       failure = "Could not securely read verification inputs.";
@@ -173,7 +161,7 @@ export function inspectInputs(store: CheckpointStore, options: { repairId: strin
   }
   return {
     investigationRunId: record.investigationRunId, originalDiagnosticOutcome, candidateSourceFingerprint, inputSeal,
-    ...(files ? { files } : {}),
+    ...(files ? { files } : {}), ...(local ? { local } : {}),
     stage: { stage: "integrity", command: null, startedAt, endedAt: new Date().toISOString(),
       durationMs: Math.round(performance.now() - start), exitCode: null, stdout: "", stderr: "", outcome, failure },
   };

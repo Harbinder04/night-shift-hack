@@ -13,7 +13,7 @@ const cpuQuota = Number(limits.cpu) * cpuPeriod;
 const scratchOptions = ["rw", "exec", "nosuid", "nodev", "mode=1777", `size=${limits.tmpfsMiB}m`];
 const goEnvironment = [
   "PATH=/usr/local/go/bin:/usr/bin:/bin", "HOME=/scratch", "TMPDIR=/scratch", "GOCACHE=/scratch/cache",
-  "GOMODCACHE=/scratch/mod", "GOENV=off", "GOWORK=off", "GOPROXY=off", "GOSUMDB=off",
+  "GOENV=off", "GOWORK=off", "GOPROXY=off", "GOSUMDB=off",
   "GOTOOLCHAIN=local", "CGO_ENABLED=1", "CC=/usr/bin/gcc", `GOMAXPROCS=${limits.cpu}`, "LC_ALL=C",
 ];
 const hostEnvironment = { PATH: systemPath, LC_ALL: "C" };
@@ -83,6 +83,7 @@ export function containerArgs(request: ExecutionRequest, restrictions: Restricti
     ...restrictions.args, "--workdir=/input/source", "--entrypoint=/usr/bin/env",
     // Podman reports image IDs without the sha256 prefix and accepts the raw local ID.
     runtime === "podman" ? pinned.slice(7) : pinned, "-i", ...goEnvironment,
+    `GOMODCACHE=${request.workspace.local ? "/opt/night-shift/modcache" : "/scratch/mod"}`,
     "/usr/bin/timeout", "-k", "1s", `${request.timeoutMs / 1000}s`,
     ...(runtime === "podman" ? ["/bin/sh", "-ec", podmanIsolationProbe, "night-shift-isolation"] : []), ...request.command,
   ];

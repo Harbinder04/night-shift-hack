@@ -1,13 +1,23 @@
-export type RaceIssue = {
-  kind: "go-data-race";
-  sourceDigest: string;
-  fixture: "racy-counter";
+import type { SonarEvidence } from "./sonar/evidence.js";
+
+export type RaceIssue = { kind: "go-data-race"; sourceDigest: string } & (
+  { fixture: "racy-counter"; local?: never } | { fixture?: never; local: { repository: string; packageDir: string } }
+);
+
+export type LocalPackage = {
+  modulePath: string;
+  importPath: string;
+  name: string;
+  implementation: string[];
+  tests: string[];
 };
 
 export type RaceFrame = {
   function: string;
   file: string;
   line: number;
+  /** Relative instruction offset, retained only when comparing raw overnight evidence. */
+  offset?: string;
 };
 
 export type RaceAccess = {
@@ -25,7 +35,8 @@ export type RaceFinding = {
 export type DiagnosticOutcome = "RACE_DETECTED" | "CLEAN" | "TEST_FAILURE" | "BUILD_FAILURE" | "TIMEOUT" | "TOOL_ERROR";
 
 export type ProcessFailure = "spawn-error" | "timeout" | "output-limit" | "signal";
-export type DiagnosticFailure = ProcessFailure | "test-failed" | "build-failed" | "incomplete-report" | "unexpected-output";
+export type DiagnosticFailure = ProcessFailure | "test-failed" | "build-failed" | "incomplete-report" | "unexpected-output"
+  | "no-tests" | "unsupported-package" | "unsupported-dependencies" | "isolation-unavailable";
 
 export type RaceEvidence = {
   issue: RaceIssue;
@@ -39,7 +50,13 @@ export type RaceEvidence = {
   signal: string | null;
   races: RaceFinding[];
   artifact: string;
+  detail?: string;
+  localPackage?: LocalPackage;
+  requiredTests?: string[];
 };
+
+/** Investigator input can include advisory evidence without changing the verifier's raw Go evidence. */
+export type InvestigatorEvidence = RaceEvidence & { sonar?: SonarEvidence };
 
 export type CandidatePatch = {
   issue: RaceIssue;
@@ -66,6 +83,7 @@ export type InvestigationReport = {
   runId: string;
   evidence: RaceEvidence;
   summary: string;
+  sonar?: SonarEvidence;
 };
 
 export type RepairInput = {
@@ -78,12 +96,21 @@ export type RepairInput = {
   readOnlyTest: { file: "counter_test.go"; source: string };
 };
 
+export type LocalRepairInput = Omit<RepairInput, "originalFixtureDigest" | "target" | "readOnlyTest"> & {
+  snapshotId: string;
+  package: string;
+  target: { file: string; source: string };
+  readOnlyTests: { file: string; startLine: number; excerpt: string }[];
+};
+
 export type RepairOutput = {
   rootCause: string;
   repairStrategy: string;
   explanation: string;
   candidateSource: string;
   potentialRisks: string[];
+  /** Recorded by Night Shift, never read from a model response. */
+  sonarContextFindings?: number;
 };
 
 export type RepairUsage = {
@@ -106,6 +133,7 @@ export type RepairReport = RepairOutput & RepairModelReceipt & {
   originalFixtureDigest: string;
   originalSourceFingerprint: string;
   candidateSourceFingerprint: string;
+  targetFile?: string;
   unifiedPatch: string;
   candidateDirectory: string;
   provider: string;
@@ -129,6 +157,7 @@ export type VerificationStageResult = {
   outcome: "PASSED" | "REJECTED" | "INCONCLUSIVE";
   failure: string | null;
   testPasses?: Record<string, number>;
+  failedTests?: string[];
   diagnosticOutcome?: "CLEAN" | "RACE_DETECTED" | "INCONCLUSIVE";
 };
 

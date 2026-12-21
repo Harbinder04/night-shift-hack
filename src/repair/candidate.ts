@@ -2,11 +2,13 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { renameSync } from "node:fs";
 import { lstat, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { readFixture, type Fixture } from "../tools/go-race.js";
 import { compareCodeUnits } from "../tools/string-order.js";
 import { resolveTrustedExecutable } from "../tools/trusted-executable.js";
-import type { InvestigationReport, RaceFinding, RaceFrame, RepairInput } from "../types.js";
+import type { InvestigationReport, LocalRepairInput, RaceFinding, RaceFrame, RepairInput } from "../types.js";
+import { checkSnapshotTree, type LocalSnapshot } from "../tools/local-snapshot.js";
+import { selectLocalTarget } from "./local-target.js";
 import { RepairError, repairLimits } from "./config.js";
 
 const target = "counter.go";
@@ -82,12 +84,49 @@ export async function prepareRepair(dir: string, report: InvestigationReport, ex
   return { fixture, input };
 }
 
+export function prepareLocalRepair(snapshot: LocalSnapshot, report: InvestigationReport) {
+  const { file, packageName, pkg, required } = selectLocalTarget(report.evidence, snapshot);
+  const targetSource = snapshot.files.find(({ name }) => name === file)!.contents;
+  if (targetSource.length > repairLimits.sourceBytes) throw new RepairError("input");
+  const groups = new Map<string, RaceFinding & { occurrences: number }>();
+  const locations = new Map<string, RaceFrame>();
+  for (const { test, accesses: original } of report.evidence.races) {
+    const accesses = original.slice(0, 4).map(({ operation, goroutine, frames }) => ({ operation, goroutine: evidenceText(goroutine),
+      frames: frames.filter((frame) => frame.file === file || pkg.tests.includes(frame.file)).slice(0, 4).map((frame) => ({
+        ...frame, function: frame.function.slice(0, 160),
+      })),
+    }));
+    const key = JSON.stringify([test, accesses.map(({ operation, frames }) => JSON.stringify([operation, frames])).sort(compareCodeUnits)]);
+    const previous = groups.get(key);
+    if (previous) previous.occurrences++;
+    else if (groups.size < 8) groups.set(key, { package: pkg.importPath, test, accesses, occurrences: 1 });
+    for (const frame of accesses.flatMap(({ frames }) => frames)) if (locations.size < 12) locations.set(JSON.stringify(frame), frame);
+  }
+  const readOnlyTests: LocalRepairInput["readOnlyTests"] = [];
+  const roots = new Set(required.map((test) => test.split("/")[0]!));
+  for (const entry of snapshot.files.filter(({ name }) => pkg.tests.includes(name))) {
+    const lines = entry.contents.toString("utf8").split("\n");
+    const index = lines.findIndex((line) => roots.has(/^\s*func\s+([\p{L}\p{N}_]+)\s*\(/u.exec(line)?.[1] ?? ""));
+    const frame = [...locations.values()].find(({ file }) => file === entry.name);
+    if (index === -1 && !frame) continue;
+    const startLine = Math.max(1, (index < 0 ? frame!.line : index + 1) - 3);
+    const excerpt = lines.slice(startLine - 1, startLine + 24).join("\n").slice(0, 900);
+    readOnlyTests.push({ file: entry.name, startLine, excerpt });
+    if (readOnlyTests.length === 2) break;
+  }
+  const input: LocalRepairInput = { investigationRunId: report.runId, outcome: "RACE_DETECTED", snapshotId: snapshot.id,
+    package: pkg.importPath, groups: [...groups.values()], affectedLocations: [...locations.values()],
+    target: { file, source: targetSource.toString("utf8") }, readOnlyTests };
+  if (Buffer.byteLength(JSON.stringify(input)) > repairLimits.inputBytes) throw new RepairError("input");
+  return { input, packageName };
+}
+
 function evidenceText(value: unknown): string {
   if (typeof value !== "string" || !value || Buffer.byteLength(value) > 256) throw new Error("Stored race evidence is malformed.");
   return value;
 }
 
-async function gofmt(source: string, signal: AbortSignal): Promise<string> {
+async function gofmt(source: string, signal: AbortSignal, file: string): Promise<string> {
   signal.throwIfAborted();
   const binary = resolveTrustedExecutable("gofmt");
   if (!binary) throw new RepairError("parser");
@@ -102,7 +141,7 @@ async function gofmt(source: string, signal: AbortSignal): Promise<string> {
       else if (error.killed || typeof error.code !== "number") reject(new RepairError("parser"));
       else {
         const location = /^<standard input>:(\d{1,6}):(\d{1,6}):/m.exec(stderr);
-        reject(new RepairError("syntax", undefined, location ? { line: Number(location[1]), column: Number(location[2]) } : undefined));
+        reject(new RepairError("syntax", undefined, location ? { line: Number(location[1]), column: Number(location[2]) } : undefined, file));
       }
     });
     child.stdin?.on("error", () => {});
@@ -136,14 +175,17 @@ function hasDirective(source: string): boolean {
   });
 }
 
-export async function validateCandidate(original: string, candidate: string, signal: AbortSignal) {
+export async function validateCandidate(original: string, candidate: string, signal: AbortSignal, localPackage?: string, file = target) {
   if (original === candidate) throw new RepairError("unchanged");
-  const formatted = await gofmt(candidate, signal);
+  const formatted = await gofmt(candidate, signal, file);
   const start = skipTrivia(formatted);
-  const packageLine = "package counter\n";
+  const packageLine = `package ${localPackage ?? "counter"}\n`;
   if (!formatted.startsWith(packageLine, start) || skipTrivia(formatted, start + packageLine.length) === formatted.length ||
-      Buffer.byteLength(formatted) > repairLimits.sourceBytes || hasDirective(formatted)) throw new RepairError("syntax");
-  if (formatted === await gofmt(original, signal)) throw new RepairError("unchanged");
+      Buffer.byteLength(formatted) > repairLimits.sourceBytes || hasDirective(formatted)) throw new RepairError("syntax", undefined, undefined, file);
+  const baseline = await gofmt(original, signal, file);
+  if (localPackage && (/^\s*\/\/\s*line\s|\/\*line\s|^func TestMain\s*\(|^[\t ]*(?:import\s+)?(?:\w+\s+)?"C"/m.test(formatted) ||
+      (formatted.match(/^func init\s*\(/gm)?.length ?? 0) > (baseline.match(/^func init\s*\(/gm)?.length ?? 0))) throw new RepairError("syntax", undefined, undefined, file);
+  if (formatted === baseline) throw new RepairError("unchanged");
   return formatted;
 }
 
@@ -158,7 +200,7 @@ function patchLines(text: string) {
   return lines;
 }
 
-export function unifiedPatch(original: string, candidate: string): string {
+export function unifiedPatch(original: string, candidate: string, file = target): string {
   const before = patchLines(original);
   const after = patchLines(candidate);
   let start = 0;
@@ -173,7 +215,7 @@ export function unifiedPatch(original: string, candidate: string): string {
   const oldCount = contextEnd - from;
   const newCount = newEnd - from + contextEnd - oldEnd;
   const format = (lines: string[], prefix: string) => lines.map((line) => `${prefix}${line}${line.endsWith("\n") ? "" : "\n\\ No newline at end of file\n"}`).join("");
-  return `--- a/${target}\n+++ b/${target}\n@@ -${oldCount ? from + 1 : from},${oldCount} +${newCount ? from + 1 : from},${newCount} @@\n` +
+  return `--- a/${file}\n+++ b/${file}\n@@ -${oldCount ? from + 1 : from},${oldCount} +${newCount ? from + 1 : from},${newCount} @@\n` +
     format(before.slice(from, start), " ") + format(before.slice(start, oldEnd), "-") +
     format(after.slice(start, newEnd), "+") + format(before.slice(oldEnd, contextEnd), " ");
 }
@@ -196,11 +238,11 @@ export async function publishCandidate(options: {
   runsDir: string;
   investigationRunId: string;
   repairId: string;
-  fixture: Fixture;
   source: string;
   renew: () => void;
-}) {
-  const { investigationRunId, repairId, fixture, source, renew } = options;
+} & ({ fixture: Fixture; snapshot?: never; targetFile?: never } | { fixture?: never; snapshot: LocalSnapshot; targetFile: string })) {
+  const { investigationRunId, repairId, fixture, snapshot, source, renew } = options;
+  const targetFile = options.targetFile ?? target;
   if (!validRunId(investigationRunId) || !validRunId(repairId)) throw new Error("Invalid repair workspace identity.");
   const root = resolve(options.runsDir);
   await directory(root, true);
@@ -209,9 +251,13 @@ export async function publishCandidate(options: {
   const repairs = join(run, "repairs");
   await directory(repairs);
   const output = join(repairs, repairId);
-  const files = fixture.files.map(({ name, contents }) => ({ name, contents: name === target ? Buffer.from(source) : contents }));
+  const files = (snapshot?.files ?? fixture!.files).map(({ name, contents }) => ({ name, contents: name === targetFile ? Buffer.from(source) : contents }));
   if (await exists(output)) {
     // A process may have published the directory, then died before committing the completed report.
+    if (snapshot) {
+      checkSnapshotTree(output, files);
+      return output;
+    }
     if (!(await lstat(output)).isDirectory() || (await readdir(output)).sort(compareCodeUnits).join("\n") !== [...fixtureNames].sort(compareCodeUnits).join("\n")) {
       throw new Error("Existing repair workspace does not match the checkpointed candidate.");
     }
@@ -227,7 +273,9 @@ export async function publishCandidate(options: {
   const staging = await mkdtemp(join(repairs, `.${repairId}-`));
   try {
     for (const { name, contents } of files) {
-      await writeFile(join(staging, name), contents, { flag: "wx", mode: name === target ? 0o600 : 0o400 });
+      const destination = join(staging, name);
+      if (snapshot) await mkdir(dirname(destination), { recursive: true, mode: 0o700 });
+      await writeFile(destination, contents, { flag: "wx", mode: name === targetFile ? 0o600 : 0o400 });
     }
     renew();
     renameSync(staging, output);

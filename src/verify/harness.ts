@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import type { VerifiedFile } from "./integrity.js";
+import { dirname, join } from "node:path";
+import type { SnapshotFile } from "../tools/local-snapshot.js";
 
 export const functionalTest = "TestNightShiftCounterContract";
 
@@ -129,8 +129,10 @@ export const preflightCommand = ["/bin/sh", "-ec", [
   "go test -race -count=1 ../control/smoke_test.go",
 ].join("\n")] as const;
 
-export async function makeVerificationWorkspace(files: readonly VerifiedFile[]) {
-  const root = await mkdtemp(join(tmpdir(), "night-shift-verify-"));
+export const raceSmokeCommand = ["go", "test", "-race", "-count=1", "../control/smoke_test.go"] as const;
+
+export async function makeVerificationWorkspace(files: readonly SnapshotFile[], local = false) {
+  const root = await mkdtemp(join(local ? "/tmp" : tmpdir(), "night-shift-verify-"));
   const input = join(root, "input");
   const cwd = join(input, "source");
   const control = join(input, "control");
@@ -141,12 +143,17 @@ export async function makeVerificationWorkspace(files: readonly VerifiedFile[]) 
     await mkdir(cwd, { mode: 0o755 });
     await mkdir(control, { mode: 0o755 });
     await mkdir(runtimeConfig, { mode: 0o700 });
-    for (const { name, contents } of files) await writeFile(join(cwd, name), contents, { flag: "wx", mode: 0o444 });
-    for (const [name, source] of Object.entries({
+    for (const { name, contents } of files) {
+      const destination = join(cwd, name);
+      if (local) await mkdir(dirname(destination), { recursive: true, mode: 0o755 });
+      await writeFile(destination, contents, { flag: "wx", mode: 0o444 });
+    }
+    const controls = local ? { "smoke_test.go": smokeSource } : {
       "guard.go": sourceGuard, "functional_test.go": functionalSource, "smoke_test.go": smokeSource,
       "overlay.json": JSON.stringify({ Replace: { "nightshift_verifier_test.go": "../control/functional_test.go" } }),
-    })) await writeFile(join(control, name), source, { flag: "wx", mode: 0o444 });
-    return { root, input, cwd, runtimeConfig, close };
+    };
+    for (const [name, source] of Object.entries(controls)) await writeFile(join(control, name), source, { flag: "wx", mode: 0o444 });
+    return { root, input, cwd, runtimeConfig, close, ...(local ? { local } : {}) };
   } catch (error) {
     await close();
     throw error;

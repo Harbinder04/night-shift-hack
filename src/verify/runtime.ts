@@ -78,8 +78,14 @@ async function executeContainer(config: VerifyConfig, request: ExecutionRequest)
       const capture = await call(["container", "start", "--attach", id], timeoutMs + 1500, signal, limits.outputBytes);
       if (capture.failure) result = capture;
       else {
-        const state = await control(["container", "inspect", "--format", "{{json .State}}", id]);
-        result = readExitState(state, capture);
+        // attach may close before Podman has persisted the final state. Keep all exit/OOM checks.
+        const waited = runtime === "podman" ? await control(["container", "wait", "--interval=100ms", id]) : undefined;
+        if (waited && (!succeeded(waited) || capture.exitCode === null || waited.stdout.trim() !== String(capture.exitCode))) {
+          result = unavailable("The container runtime could not confirm the diagnostic process exit status.", capture);
+        } else {
+          const state = await control(["container", "inspect", "--format", "{{json .State}}", id]);
+          result = readExitState(state, capture);
+        }
       }
     }
   } finally {

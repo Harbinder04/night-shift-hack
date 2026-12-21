@@ -1,5 +1,6 @@
 import { setTimeout as delay } from "node:timers/promises";
 import type { VerificationStageResult } from "../types.js";
+import { sourceMount, validTestName } from "../tools/package-telemetry.js";
 
 export type RetryClock = { now: () => number; random: () => number; wait: (ms: number, signal: AbortSignal) => Promise<void> };
 export const systemRetryClock: RetryClock = { now: Date.now, random: Math.random, wait: (ms, signal) => delay(ms, undefined, { signal }) };
@@ -24,25 +25,31 @@ const generationReasons = {
   syntax: "The previous source failed counter.go syntax or source validation. Return a complete, syntactically valid replacement.",
 } as const;
 
-type SourceLocation = { file: "counter.go" | "counter_test.go"; line: number; column?: number };
+type SourceLocation = { file: string; line: number; column?: number };
 type Evidence = { locations?: SourceLocation[]; diagnostic?: string; test?: string; expected?: number; actual?: number; exitCode?: number };
 export type CorrectiveFeedback = { previousAttempt: number; failure: string; instruction: string; check?: string; evidence?: Evidence };
 
-export function generationFeedback(previousAttempt: number, code: string, location?: { line: number; column: number }): CorrectiveFeedback | undefined {
+export function generationFeedback(previousAttempt: number, code: string, location?: { line: number; column: number }, target?: string): CorrectiveFeedback | undefined {
   if (!Object.hasOwn(generationReasons, code)) return undefined;
-  return { previousAttempt, failure: code, instruction: generationReasons[code as keyof typeof generationReasons],
-    ...(location ? { evidence: { locations: [{ file: "counter.go", ...location }] } } : {}) };
+  const instruction = target && code === "syntax" ? "The previous candidate failed Go syntax or source validation. Return one complete replacement for the selected file."
+    : generationReasons[code as keyof typeof generationReasons];
+  return { previousAttempt, failure: code, instruction,
+    ...(location ? { evidence: { locations: [{ file: target ?? "counter.go", ...location }] } } : {}) };
 }
 
-export function verificationFeedback(previousAttempt: number, stage: VerificationStageResult | undefined): CorrectiveFeedback | undefined {
+export function verificationFeedback(previousAttempt: number, stage: VerificationStageResult | undefined, localFiles?: readonly string[]): CorrectiveFeedback | undefined {
   if (stage?.outcome !== "REJECTED") return undefined;
   const common = { previousAttempt, check: stage.stage };
   const evidence: Evidence = stage.exitCode === null ? {} : { exitCode: stage.exitCode };
   // Read untrusted diagnostics only to select known tokens and bounded numeric fields. Never echo text or paths.
   const output = `${stage.stderr}\n${stage.stdout}`;
   const locations: SourceLocation[] = [];
-  for (const match of output.matchAll(/(?:^|[\s/"\\])(counter\.go|counter_test\.go):(\d{1,6})(?::(\d{1,6}))?(?!\d)/gm)) {
-    const found: SourceLocation = { file: match[1] as SourceLocation["file"], line: Number(match[2]), ...(match[3] ? { column: Number(match[3]) } : {}) };
+  const positions = localFiles ? /(?:^|[\s"])((?:\/input\/source\/|\.\/)?[A-Za-z0-9_.\/-]+\.go):(\d{1,6})(?::(\d{1,6}))?(?!\d)/gm
+    : /(?:^|[\s/"\\])(counter\.go|counter_test\.go):(\d{1,6})(?::(\d{1,6}))?(?!\d)/gm;
+  for (const match of output.matchAll(positions)) {
+    const file = match[1]!.replace(`${sourceMount}/`, "").replace(/^\.\//, "");
+    if (localFiles && !localFiles.includes(file)) continue;
+    const found: SourceLocation = { file, line: Number(match[2]), ...(match[3] ? { column: Number(match[3]) } : {}) };
     if (!locations.some((item) => item.file === found.file && item.line === found.line && item.column === found.column)) locations.push(found);
     if (locations.length >= 3) break;
   }
@@ -61,6 +68,11 @@ export function verificationFeedback(previousAttempt: number, stage: Verificatio
     return { ...common, failure: "race_detected", instruction: "Remove the conflicting accesses; the race detector still reproduced a data race.", evidence };
   }
   if (stage.stage === "test" || stage.stage === "race") {
+    if (localFiles) {
+      const test = stage.failedTests?.find(validTestName);
+      return { ...common, failure: "regression_failure", instruction: "Preserve the public behavior and make all required Go tests run and pass.",
+        evidence: { ...evidence, ...(test ? { test } : {}) } };
+    }
     const assertion = /counter after (\d{1,9}) increments: got (-?\d{1,9})(?!\d)/.exec(output);
     if (assertion) Object.assign(evidence, { test: "TestNightShiftCounterContract", expected: Number(assertion[1]), actual: Number(assertion[2]) });
     else if (/--- FAIL: TestConcurrentIncrement\b/.test(output)) evidence.test = "TestConcurrentIncrement";

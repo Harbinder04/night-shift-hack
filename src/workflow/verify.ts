@@ -21,12 +21,12 @@ const stageOrder = ["integrity", "isolation", ...checkOrder] as const;
 const toolName = (stage: VerificationStage) => `verify_go_${stage}`;
 const graph = defineWorkflow({
   id: verificationVersion,
-  name: "Verify a persisted Go counter repair",
+  name: "Verify a persisted Go repair",
   steps: [inputStep(), ...stageOrder.map((stage) => toolStep(stage, toolName(stage), { arguments: {} })), outputStep(outputNode)],
 }).workflow;
 
 type Options = ChildRunControl & {
-  repairId: string; candidateId?: string; database: string; fixtureDir: string; runsDir: string; config: VerifyConfig; expectedId?: string;
+  repairId: string; candidateId?: string; database: string; fixtureDir: string; runsDir: string; config: VerifyConfig; expectedId?: string; allowLocal?: boolean;
 };
 
 export const verificationConfiguration = (config: VerifyConfig, executor: VerificationExecutor) => ({
@@ -83,7 +83,7 @@ export async function runVerification(options: Options, executor: VerificationEx
       const tools = new ToolRegistry({ validateInput: true });
       for (const stage of stageOrder) tools.register(tool<JsonObject, JsonObject>({
         name: toolName(stage),
-        description: `Run the fixed ${stage} verification stage for the persisted counter candidate.`,
+        description: `Run the ${stage} verification stage for the persisted Go candidate.`,
         execute: async () => {
           signal.throwIfAborted();
           renew();
@@ -94,8 +94,8 @@ export async function runVerification(options: Options, executor: VerificationEx
             const start = new Date().toISOString();
             try {
               if (artifactUnavailable || !input.files) throw new Error("No safe verification workspace.");
-              workspace ??= await makeVerificationWorkspace(input.files);
-              pending = await runCheck(stage, config, executor, { workspace, repairId, signal, renew });
+              workspace ??= await makeVerificationWorkspace(input.files, Boolean(input.local));
+              pending = await runCheck(stage, config, executor, { workspace, repairId, signal, renew }, input.local);
             } catch {
               signal.throwIfAborted();
               pending = { stage, command: null, startedAt: start, endedAt: new Date().toISOString(), durationMs: Date.now() - Date.parse(start),

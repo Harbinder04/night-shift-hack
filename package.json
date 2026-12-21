@@ -14,7 +14,8 @@
     "investigate": "node dist/src/cli.js",
     "repair": "node dist/src/cli-repair.js",
     "verify": "node dist/src/cli-verify.js",
-    "night-shift": "node dist/src/cli-night-shift.js"
+    "night-shift": "node dist/src/cli-night-shift.js",
+    "night-shift:overnight": "node dist/src/cli-overnight.js"
   },
   "c8": {
     "all": true,

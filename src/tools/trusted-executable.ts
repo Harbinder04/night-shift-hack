@@ -5,6 +5,7 @@ export const systemPath = "/usr/bin:/bin";
 const locations = {
   go: ["/usr/local/go/bin", "/usr/bin", "/usr/local/bin"],
   gofmt: ["/usr/local/go/bin", "/usr/bin", "/usr/local/bin"],
+  git: ["/usr/bin", "/usr/local/bin"],
   podman: ["/usr/bin", "/usr/local/bin"],
   docker: ["/usr/bin", "/usr/local/bin"],
 } as const;

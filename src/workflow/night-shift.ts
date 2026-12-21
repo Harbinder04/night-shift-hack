@@ -11,8 +11,13 @@ import { createRunLog } from "../persistence/run-log.js";
 import { RepairError, repairFailureReason, repairLimits, repairModel, repairProvider, retryInitialDelay } from "../repair/config.js";
 import { generationFeedback, systemRetryClock, verificationFeedback, type RetryClock, type RetryDecision } from "../repair/recovery.js";
 import { assembleOrchestrationReport, publishOrchestrationReport } from "../report/orchestration.js";
+import type { SonarRun } from "../sonar/client.js";
+import { sonarVersion } from "../sonar/evidence.js";
 import type { diagnoseRace, Fixture } from "../tools/go-race.js";
-import type { VerificationReport } from "../types.js";
+import { localPolicy, type LocalSnapshot } from "../tools/local-snapshot.js";
+import { selectLocalTarget } from "../repair/local-target.js";
+import type { InvestigationReport, VerificationReport } from "../types.js";
+import type { BudgetScope } from "../overnight/store.js";
 import type { VerificationExecutor } from "../verify/checks.js";
 import type { VerifyConfig } from "../verify/config.js";
 import { publishVerificationReport, verificationArtifactDir } from "../verify/report.js";
@@ -45,13 +50,18 @@ const graph = defineWorkflow({
 type Boundary = { kind: "child.finished"; stage: ChildStage } | { kind: "parent.checkpointed"; stage: OrchestrationStage }
   | { kind: "generation.committed" | "feedback.committed" | "retry.waiting"; stage: "repair" };
 type Options = {
-  runKey: string; fixture: Fixture; fixtureDir: string; database: string; runsDir: string; cacheDir: string;
+  runKey: string; fixtureDir: string; database: string; runsDir: string; cacheDir: string;
   investigationConfig: InvestigationConfig; verifyConfig: VerifyConfig;
   diagnostic?: typeof diagnoseRace; investigatorProvider?: ModelProvider; repairProvider?: ModelProvider;
   executor?: VerificationExecutor; loadRepairEnvironment?: () => NodeJS.ProcessEnv;
   signal?: AbortSignal; retryInitialMs?: number; retryClock?: RetryClock; repairTransport?: typeof fetch;
   onBoundary?: (boundary: Boundary) => void | Promise<void>;
-};
+  onIdentity?: (id: string) => void;
+  allowExternalSourceUpload?: boolean;
+  sonar?: SonarRun;
+  overnight?: { budget: BudgetScope; observe: (report: InvestigationReport) => void;
+    decideRepair: (report: InvestigationReport) => "monitor_only" | "duplicate_problem" | "session_budget" | null };
+} & ({ fixture: Fixture; local?: never } | { fixture?: never; local: LocalSnapshot });
 type Selection = { attempt?: number; candidateId?: string; verificationId?: string };
 type StageResult = ({ next: "repair" | "verify" | "verify-retry" | "feedback" | "wait" | "repair-retry"; decision?: RetryDecision } | {
   next: "report"; outcome: OrchestrationOutcome; resumable?: boolean; failure?: OrchestrationFailure;
@@ -70,23 +80,29 @@ function lastResult(checkpoint: AgentWorkflowCheckpoint): StageResult | undefine
 }
 
 export async function runNightShift(options: Options): Promise<OrchestrationReport> {
-  const { runKey, fixture, database, fixtureDir, runsDir, cacheDir, investigationConfig, verifyConfig } = options;
+  const { runKey, fixture, local, database, fixtureDir, runsDir, cacheDir, investigationConfig, verifyConfig } = options;
   options.signal?.throwIfAborted();
   const clock = options.retryClock ?? systemRetryClock;
   const initialMs = options.retryInitialMs ?? retryInitialDelay({});
   if (!Number.isInteger(initialMs) || initialMs < 1 || initialMs > 30_000) throw new Error("Invalid initial retry delay.");
   if (!runLabel.test(runKey)) throw new Error("Invalid night-shift run key.");
+  if (local && investigationConfig.model.kind !== "scripted") throw new Error("External investigations require NIGHT_SHIFT_PROVIDER=scripted; only structured offline summaries are supported.");
   const investigator = options.investigatorProvider ?? createInvestigatorProvider(investigationConfig.model);
   const investigatorModel = investigationConfig.model.kind === "local-chat" ? investigationConfig.model.model : investigator.id;
   const repairProviderId = options.repairProvider?.id ?? repairProvider;
   const executor = options.executor ?? containerExecutor(verifyConfig);
-  const sourceFingerprint = fixture.issue.sourceDigest;
+  const sourceFingerprint = local?.id ?? fixture!.issue.sourceDigest;
+  const sonar = local ? options.sonar : undefined;
+  const localRuntime = { runtime: verifyConfig.runtime, image: verifyConfig.image, execution: executor.id, policy: localPolicy };
   const configurationFingerprint = digest([
     investigationVersion, investigationConfig, investigator.id, repairVersion, repairProviderId, repairModel, repairLimits,
-    verificationVersion, verificationConfiguration(verifyConfig, executor),
+    verificationVersion, verificationConfiguration(verifyConfig, executor), ...(local ? [localRuntime] : []),
+    ...(sonar ? [[sonarVersion, sonar.integration.scope, sonar.checkoutRevision]] : []),
+    ...(options.overnight ? [["overnight-v1", options.overnight.budget.sessionId, options.overnight.budget.slotId]] : []),
   ]);
-  const identity = { key: digest([version, runKey, sourceFingerprint, configurationFingerprint]), runKey,
-    sourceFingerprint, configurationFingerprint, workflowVersion: version };
+  const workflowVersion = local ? `${version}-${localPolicy}` : version;
+  const identity = { key: digest([workflowVersion, runKey, sourceFingerprint, configurationFingerprint]), runKey,
+    sourceFingerprint, configurationFingerprint, workflowVersion };
   const credentials = new Set<string>();
   const rememberCredentials = (env: NodeJS.ProcessEnv) => {
     const key = env.OPENROUTER_API_KEY?.trim();
@@ -100,10 +116,13 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
   };
   const store = new CheckpointStore(database);
   try {
-    const legacy = store.archivedOrchestration(digest([legacyVersion, runKey, sourceFingerprint, configurationFingerprint]));
+    const legacy = local ? undefined : store.archivedOrchestration(digest([legacyVersion, runKey, sourceFingerprint, configurationFingerprint]));
     if (legacy?.outcome === "VERIFIED" || legacy?.outcome === "CLEAN") return publish(legacy);
     const claim = store.claimOrchestration(identity);
-    if ("report" in claim) return publish(claim.report);
+    if ("report" in claim) {
+      options.onIdentity?.(claim.report.orchestrationId);
+      return publish(claim.report);
+    }
     return await drive(claim.lease);
   } finally { store.close(); }
 
@@ -170,7 +189,8 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
       async investigate() {
         let child = getInvestigation();
         try {
-          child ??= await runInvestigation({ fixture, database, runsDir, cacheDir, runKey, config: investigationConfig,
+          child ??= await runInvestigation({ ...(local ? { local: { snapshot: local, executor, configuration: localRuntime, ...(sonar ? { sonar } : {}) } } : { fixture }),
+            database, runsDir, cacheDir, runKey, config: investigationConfig,
             provider: investigator, ...(options.diagnostic ? { diagnostic: options.diagnostic } : {}), ...control("investigate"),
           });
         } catch (error) {
@@ -180,11 +200,20 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
         if (!child) return conclude("INCONCLUSIVE", {
           stage: "investigate", code: "investigation_failed", reason: "The Investigator workflow did not complete. Review the stored diagnostic evidence and Investigator setup.",
         });
+        options.overnight?.observe(child);
         const { outcome, failure } = child.evidence;
         if (outcome === "CLEAN") return conclude("CLEAN");
-        if (outcome === "RACE_DETECTED") return { next: "repair" };
+        if (outcome === "RACE_DETECTED") {
+          const skip = options.overnight?.decideRepair(child);
+          if (skip) return conclude("INCOMPLETE", { stage: "repair", code: skip,
+            reason: skip === "monitor_only" ? "Overnight monitoring does not request repairs."
+              : skip === "duplicate_problem" ? "An existing overnight investigation already owns repair attempts for this unchanged problem."
+                : repairFailureReason(skip) });
+          return { next: "repair" };
+        }
         return conclude("INCONCLUSIVE", {
-          stage: "investigate", code: outcome, reason: `Go diagnostic ended with ${outcome}${failure ? ` (${failure})` : ""}.`,
+          stage: "investigate", code: local && failure ? failure : outcome,
+          reason: child.evidence.detail ?? `Go diagnostic ended with ${outcome}${failure ? ` (${failure})` : ""}.`,
         });
       },
       repair: () => generate(false),
@@ -230,6 +259,8 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
       try {
         const candidate = await runRepair({ investigationRunId: investigationId, database, fixtureDir, runsDir, ...control("repair"),
           targetAttempt: target, automatic: correcting, backoff: { clock, initialMs },
+          ...(options.overnight ? { sessionBudget: options.overnight.budget } : {}),
+          ...(local ? { allowLocal: true, allowExternalSourceUpload: options.allowExternalSourceUpload === true } : {}),
           ...(decision?.feedback ? { feedback: decision.feedback } : {}),
           ...(options.repairProvider ? { provider: options.repairProvider } : {}),
           ...(options.repairTransport ? { transport: options.repairTransport } : {}),
@@ -247,10 +278,11 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
         const code = error instanceof RepairError ? error.code : attempt && !["running", "succeeded"].includes(attempt.status) ? attempt.status : "repair_failed";
         const selection = { ...(attempt?.candidateId ? { candidateId: attempt.candidateId } : {}), ...(attempt ? { attempt: target } : {}) };
         const base = decisionBase(attempt?.attempt ?? null, code, selection);
-        const feedback = attempt ? generationFeedback(target, code, attempt.syntaxLocation) : undefined;
+        const targetFile = local && attempt ? selectLocalTarget(getInvestigation()!.evidence, local).file : undefined;
+        const feedback = attempt ? generationFeedback(target, code, attempt.syntaxLocation, targetFile) : undefined;
         const window = attempt?.window;
         const canRetry = !correcting && base.remaining > 0;
-        const resumable = code === "key" || code === "parser" || code === "backoff" || (code === "unavailable" && base.remaining > 0)
+        const resumable = code === "source_consent" || code === "key" || code === "parser" || code === "backoff" || (code === "unavailable" && base.remaining > 0)
           || (code === "repair_failed" && (attempt?.status === "running" || attempt?.status === "succeeded"));
         const route = canRetry && window && window.retryAt < window.deadline ? "wait"
           : canRetry && (feedback || code === "interrupted") ? "regenerate" : resumable ? "manual" : "stop";
@@ -278,9 +310,11 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
         try { store.linkOrchestrationCheck(lease, candidateId, id); }
         catch { throw new ParentPersistenceError("Could not persist candidate verification identity."); }
       };
+      const pkg = local ? getInvestigation()?.evidence.localPackage : undefined;
+      const localFiles = pkg ? [...pkg.implementation, ...pkg.tests] : undefined;
       const result = (child: VerificationReport): StageResult => {
         const failed = child.stages.find(({ outcome }) => outcome !== "PASSED");
-        const feedback = verificationFeedback(attempt, failed);
+        const feedback = verificationFeedback(attempt, failed, localFiles);
         const selection = { attempt, candidateId, verificationId: child.verificationId };
         const base = decisionBase(attempt, feedback?.failure ?? (failed ? `${failed.stage}_${child.outcome.toLowerCase()}` : "verified"), selection, child.outcome);
         const canRetry = !correcting && !!feedback && base.remaining > 0;
@@ -294,10 +328,10 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
       try {
         const cached = expectedId ? store.completedVerification(expectedId) : store.candidateVerifications(repairId)
           .filter((entry) => entry.candidateId === candidateId && entry.outcome === "REJECTED").map(({ id }) => store.completedVerification(id))
-          .find((child) => !!verificationFeedback(attempt, child?.stages.find(({ outcome }) => outcome !== "PASSED")));
+          .find((child) => !!verificationFeedback(attempt, child?.stages.find(({ outcome }) => outcome !== "PASSED"), localFiles));
         if (cached) { link(cached.verificationId); return result(cached); }
         return result(await runVerification({ repairId, candidateId, database, fixtureDir, runsDir, config: verifyConfig, signal,
-          onIdentity: link, ...(expectedId ? { expectedId } : {}),
+          onIdentity: link, ...(expectedId ? { expectedId } : {}), ...(local ? { allowLocal: true } : {}),
         }, executor));
       } catch (error) {
         allowStageFailure(error);
@@ -313,6 +347,7 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
     }
     let directory: ReturnType<typeof verificationArtifactDir> | undefined;
     try {
+      options.onIdentity?.(lease.runId);
       directory = verificationArtifactDir(runsDir, lease.runId);
       const log = createRunLog(directory.path, lease.runId);
       const { invocation } = progress();
@@ -385,7 +420,8 @@ export async function runNightShift(options: Options): Promise<OrchestrationRepo
             const done = incomplete ? progress().completedStages : completed;
             const final = assembleOrchestrationReport(store, identity, progress(), { ...result, completed: done }, {
               investigatorModel, investigatorMode: investigationConfig.model.kind === "local-chat" && !options.investigatorProvider ? "local" : "offline",
-              repairProvider: repairProviderId, repairModel, executor: executor.id, redact,
+              repairProvider: repairProviderId, repairModel, executor: executor.id, redact, ...(sonar ? { sonarEnabled: true } : {}),
+              ...(local ? { local: { repository: local.repository, packageDir: local.packageDir } } : {}),
             });
             store.saveOrchestration(lease, { omegaRunId: event.workflowRunId, checkpoint }, final.currentStage, done, final);
             report = final;

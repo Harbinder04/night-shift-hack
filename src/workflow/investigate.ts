@@ -10,14 +10,19 @@ import { modelReceipt } from "../agents/repair.js";
 import { digest, type InvestigationConfig } from "../config.js";
 import { CheckpointStore } from "../persistence/checkpoints.js";
 import { createRunLog } from "../persistence/run-log.js";
+import type { SonarRun } from "../sonar/client.js";
+import { sonarVersion } from "../sonar/evidence.js";
 import { diagnoseRace, type Fixture } from "../tools/go-race.js";
-import type { ChildRunControl, InvestigationReport, RaceEvidence, RepairUsage } from "../types.js";
+import { diagnoseLocal, localIssue } from "../tools/local-diagnostic.js";
+import { localPolicy, type LocalSnapshot } from "../tools/local-snapshot.js";
+import type { VerificationExecutor } from "../verify/checks.js";
+import type { ChildRunControl, InvestigationReport, InvestigatorEvidence, RaceEvidence, RepairUsage } from "../types.js";
 
 export const investigationVersion = "night-shift-go-race-v2";
 const diagnosticToolName = "go_race_diagnostic";
+const sonarToolName = "sonar_reliability_evidence";
 
 type Options = ChildRunControl & {
-  fixture: Fixture;
   config: InvestigationConfig;
   database: string;
   runsDir: string;
@@ -25,13 +30,15 @@ type Options = ChildRunControl & {
   runKey?: string;
   provider?: ModelProvider;
   diagnostic?: typeof diagnoseRace;
-};
+} & ({ fixture: Fixture; local?: never } | { fixture?: never; local: {
+  snapshot: LocalSnapshot; executor: VerificationExecutor; configuration: unknown; sonar?: SonarRun;
+} });
 
 function assembleReport(runId: string, output: unknown): InvestigationReport {
   if (!output || typeof output !== "object" || !("evidence" in output) || !("summary" in output)) {
     throw new Error("Missing investigation report in Omega output.");
   }
-  const { evidence, summary } = output as { evidence: RaceEvidence; summary: unknown };
+  const { evidence, summary } = output as { evidence: InvestigatorEvidence; summary: unknown };
   const text = typeof summary === "string" ? summary : Array.isArray(summary)
     ? summary.flatMap((part: unknown) => (
         part && typeof part === "object" && "type" in part && part.type === "text" && "text" in part && typeof part.text === "string"
@@ -39,19 +46,24 @@ function assembleReport(runId: string, output: unknown): InvestigationReport {
       )).join("")
     : "";
   if (!evidence?.artifact || !text.trim()) throw new Error("The investigation did not produce evidence and a summary.");
-  return { runId, evidence, summary: text.trim() };
+  const { sonar, ...goEvidence } = evidence;
+  return { runId, evidence: goEvidence, summary: text.trim(), ...(sonar ? { sonar } : {}) };
 }
 
 export async function runInvestigation(options: Options): Promise<InvestigationReport> {
-  const { config, fixture } = options;
+  const { config, fixture, local } = options;
   const provider = options.provider ?? createInvestigatorProvider(config.model);
-  const configFingerprint = digest([config, provider.id]);
-  const fixtureDigest = fixture.issue.sourceDigest;
-  const key = digest([investigationVersion, fixtureDigest, configFingerprint, options.runKey ?? "default"]);
+  const sonar = local?.sonar;
+  const workflowVersion = local ? `${investigationVersion}-${localPolicy}${sonar ? `-${sonarVersion}` : ""}` : investigationVersion;
+  const configFingerprint = digest(local ? [config, provider.id, local.configuration,
+    ...(sonar ? [sonar.integration.scope, sonar.checkoutRevision] : [])] : [config, provider.id]);
+  const issue = local ? localIssue(local.snapshot) : fixture.issue;
+  const fixtureDigest = issue.sourceDigest;
+  const key = digest([workflowVersion, fixtureDigest, configFingerprint, options.runKey ?? "default"]);
   const store = new CheckpointStore(options.database);
   try {
     options.signal?.throwIfAborted();
-    const claimed = store.claim({ key, workflowVersion: investigationVersion, fixtureDigest, configFingerprint });
+    const claimed = store.claim({ key, workflowVersion, fixtureDigest, configFingerprint, ...(local ? { snapshot: local.snapshot } : {}) });
     if ("report" in claimed) {
       options.onIdentity?.(claimed.report.runId);
       return claimed.report;
@@ -75,15 +87,15 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
       log(saved ? "run.resumed" : "run.started", { next: saved?.checkpoint.nextNodeIds });
       const diagnose = tool<JsonObject, RaceEvidence>({
         name: diagnosticToolName,
-        description: "Reproduce a Go data race on the pinned, trusted counter fixture.",
+        description: "Reproduce a Go data race in the pinned Go package.",
         execute: async () => {
           for (;;) {
             signal.throwIfAborted();
             const attempt = store.takeAttempt(lease, "diagnose", config.maxStageAttempts);
             log("diagnostic.started", { stage: "diagnose", attempt });
-            const evidence = await (options.diagnostic ?? diagnoseRace)(fixture, {
-              runDir, cacheDir: options.cacheDir, timeoutMs: config.goTimeoutMs, signal,
-            });
+            const evidence = local ? await diagnoseLocal(local.snapshot, { runDir, runId: lease.runId, executor: local.executor,
+              timeoutMs: config.goTimeoutMs, signal, renew: () => store.renew(lease),
+            }) : await (options.diagnostic ?? diagnoseRace)(fixture, { runDir, cacheDir: options.cacheDir, timeoutMs: config.goTimeoutMs, signal });
             signal.throwIfAborted();
             log("diagnostic.finished", { stage: "diagnose", attempt, outcome: evidence.outcome, failure: evidence.failure, artifact: evidence.artifact });
             if (evidence.failure !== "timeout" || attempt >= config.maxStageAttempts) return evidence;
@@ -91,19 +103,35 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
           }
         },
       });
-      const analyst = investigator(provider.id);
+      const tools = new ToolRegistry({ validateInput: true }).register(diagnose);
+      if (sonar) tools.register(tool<JsonObject, InvestigatorEvidence>({
+        name: sonarToolName,
+        description: "Attach read-only SonarQube Cloud findings to the independent Go diagnostic.",
+        inputSchema: { type: "object", properties: { evidence: { type: "object" } }, required: ["evidence"], additionalProperties: false },
+        async execute(args) {
+          const evidence = args.evidence as RaceEvidence;
+          const observation = await sonar.integration.observe(evidence, sonar.checkoutRevision, signal);
+          signal.throwIfAborted();
+          log("sonar.observed", { availability: observation.availability, reason: observation.reason });
+          return { ...evidence, sonar: observation };
+        },
+      }));
+      const evidenceNode = sonar ? "sonar" : "diagnose";
+      const evidenceOutput = `{{nodes.${evidenceNode}.content}}`;
+      const analyst = investigator(provider.id, !!sonar);
       const graph = defineWorkflow({
-        id: investigationVersion,
+        id: workflowVersion,
         name: "Investigate a Go data race",
         steps: [
           inputStep(),
           toolStep("diagnose", diagnosticToolName, { arguments: {} }),
-          agentStep("investigate", analyst, { input: `${evidencePrefix}{{nodes.diagnose.content}}` }),
-          outputStep("report", { input: { evidence: "{{nodes.diagnose.content}}", summary: "{{nodes.investigate.content}}" } }),
+          ...(sonar ? [toolStep("sonar", sonarToolName, { arguments: { evidence: "{{nodes.diagnose.content}}" }, retry: { maxAttempts: 1 } })] : []),
+          agentStep("investigate", analyst, { input: `${evidencePrefix}${evidenceOutput}` }),
+          outputStep("report", { input: { evidence: evidenceOutput, summary: "{{nodes.investigate.content}}" } }),
         ],
       }).workflow;
       const runtime = new OmegaRuntime({
-        tools: new ToolRegistry({ validateInput: true }).register(diagnose),
+        tools,
         providers: new ProviderRegistry().register(provider),
       });
       let usage: RepairUsage | null = null;
@@ -135,7 +163,7 @@ export async function runInvestigation(options: Options): Promise<InvestigationR
           log("workflow.checkpointed", { completed: checkpoint.completedNodeIds, next: checkpoint.nextNodeIds });
         },
       });
-      const input = { input: fixture.issue, signal };
+      const input = { input: issue, signal };
       const result = saved
         ? await runner.resume(graph, input, { checkpoint: saved.checkpoint, runId: saved.omegaRunId })
         : await runner.run(graph, input);

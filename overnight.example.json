@@ -1,0 +1,9 @@
+{
+  "durationMinutes": 360,
+  "intervalMinutes": 15,
+  "mode": "monitor",
+  "targets": [
+    { "name": "stats", "repo": "/path/to/collector", "package": "internal/stats" },
+    { "name": "registry", "repo": "/path/to/jobs", "package": "." }
+  ]
+}

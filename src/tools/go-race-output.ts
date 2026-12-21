@@ -8,13 +8,16 @@ type Capture = {
   failure: ProcessFailure | null;
 };
 
-function parseFrameLocation(line: string, cwd: string) {
+function parseFrameLocation(line: string, cwd: string, includeOffsets: boolean) {
   // Peel off the optional offset, then split at the final colon so spaces and drive letters stay in the filename.
   const lastSpace = line.lastIndexOf(" ");
-  const end = lastSpace >= 0 && /^\+0x[0-9a-f]+$/i.test(line.slice(lastSpace + 1)) ? lastSpace : line.length;
+  const suffix = lastSpace < 0 ? "" : line.slice(lastSpace + 1);
+  const end = /^\+0x[0-9a-f]+$/i.test(suffix) ? lastSpace : line.length;
   const colon = line.lastIndexOf(":", end - 1);
   const lineNumber = line.slice(colon + 1, end);
   if (colon < 2 || !/^\d+$/.test(lineNumber)) return undefined;
+  const location = { line: Number(lineNumber),
+    ...(includeOffsets && end !== line.length && suffix.length <= 19 ? { offset: suffix.toLowerCase() } : {}) };
   const prefix = line.slice(0, colon);
   const file = prefix.trimStart() || prefix.slice(-1);
   if (/[\r\n\u2028\u2029]/.test(file)) return undefined;
@@ -23,10 +26,10 @@ function parseFrameLocation(line: string, cwd: string) {
   const windowsCwd = win32.isAbsolute(cwd) && !posix.isAbsolute(cwd);
   const paths = win32.isAbsolute(file) && (!posix.isAbsolute(file) || (windowsCwd && file.startsWith("//"))) ? win32 : posix;
   const samePathSyntax = paths === win32 ? windowsCwd : !windowsCwd;
-  if (!paths.isAbsolute(file) || !samePathSyntax) return { file, line: Number(lineNumber) };
+  if (!paths.isAbsolute(file) || !samePathSyntax) return { file, ...location };
   const path = paths.relative(cwd, file);
   const inside = !paths.isAbsolute(path) && path !== ".." && !path.startsWith(`..${paths.sep}`);
-  return { file: inside ? path : file, line: Number(lineNumber) };
+  return { file: inside ? path : file, ...location };
 }
 
 function parsePackageResults(output: string) {
@@ -39,7 +42,7 @@ function parsePackageResults(output: string) {
   });
 }
 
-function parseReports(text: string, cwd: string) {
+function parseReports(text: string, cwd: string, includeOffsets: boolean) {
   const races: RaceFinding[] = [];
   let sawWarning = false;
   let accesses: RaceAccess[] | undefined;
@@ -64,7 +67,7 @@ function parseReports(text: string, cwd: string) {
         accesses.push(current);
         functionName = undefined;
       } else if (current && line.startsWith("  ")) {
-        const location = functionName ? parseFrameLocation(line, cwd) : undefined;
+        const location = functionName ? parseFrameLocation(line, cwd, includeOffsets) : undefined;
         if (functionName && location) {
           current.frames.push({ function: functionName, ...location });
           functionName = undefined;
@@ -84,8 +87,9 @@ function parseReports(text: string, cwd: string) {
 export function classifyGoRace(
   capture: Capture,
   cwd: string,
+  includeOffsets = false,
 ): Pick<RaceEvidence, "outcome" | "failure" | "races"> {
-  const parsed = [parseReports(capture.stdout, cwd), parseReports(capture.stderr, cwd)];
+  const parsed = [parseReports(capture.stdout, cwd, includeOffsets), parseReports(capture.stderr, cwd, includeOffsets)];
   const output = `${capture.stdout}\n${capture.stderr}`;
   const results = parsePackageResults(output);
   const packages = [...new Set(results.map(({ name }) => name))];

@@ -28,7 +28,11 @@ const failures = {
   unchanged: "The candidate source is unchanged (ignoring Go formatting).",
   duplicate: "The generated source duplicates a previously saved candidate.",
   interrupted: "The previous model request was interrupted before its response was committed.",
-  syntax: "Candidate source is not a valid counter.go replacement.",
+  syntax: "Candidate source is not a valid replacement for the selected Go file.",
+  ambiguous_target: "Go race evidence does not identify one implementation file. Reproduce with a narrower test or inspect the recorded race frames manually.",
+  multiple_targets: "Go race evidence points to multiple implementation files. This milestone only proposes single-file repairs; inspect the recorded race frames manually.",
+  missing_reproducer: "The race could not be attributed to an executed Go test. Inspect the recorded evidence and reproduce with a test that exercises the race directly.",
+  source_consent: "External repair sends bounded source and test context to OpenRouter. Review the code and set NIGHT_SHIFT_ALLOW_EXTERNAL_SOURCE_UPLOAD=1 to opt in, then resume the same run.",
   parser: "Unable to check candidate syntax with gofmt.",
   secret: "Repair content contained a credential and was rejected.",
   rate_limit: "OpenRouter rate limited the repair.",
@@ -39,6 +43,7 @@ const failures = {
   timeout: "The repair model request timed out.",
   backoff: "A persisted provider retry is not yet eligible.",
   retry_deadline: "The persisted provider retry deadline expired.",
+  session_budget: "The overnight session request budget or execution window is exhausted.",
   price: "OpenRouter reported a positive cost for the free route. The candidate was rejected.",
 } as const;
 
@@ -47,8 +52,9 @@ export function repairFailureReason(code: string) {
 }
 
 export class RepairError extends Error {
-  constructor(readonly code: keyof typeof failures, readonly retryAfterMs?: number, readonly syntaxLocation?: { line: number; column: number }) {
-    super(failures[code]);
+  constructor(readonly code: keyof typeof failures, readonly retryAfterMs?: number,
+    readonly syntaxLocation?: { line: number; column: number }, sourceFile?: string) {
+    super(code === "syntax" && sourceFile ? `Candidate source is not a valid ${sourceFile} replacement.` : failures[code]);
   }
 }
 
