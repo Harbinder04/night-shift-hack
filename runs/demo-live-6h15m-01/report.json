@@ -1,0 +1,3660 @@
+{
+  "schemaVersion": 1,
+  "sessionId": "853703b8-8cf8-4270-afb7-cca06d95e6f9",
+  "sessionKey": "demo-live-6h15m-01",
+  "mode": "live-repair",
+  "status": "ended",
+  "startedAt": "2026-12-22T19:48:31.040Z",
+  "plannedEndAt": "2026-12-23T02:03:31.040Z",
+  "endedAt": "2026-12-23T02:03:31.045Z",
+  "reportedAt": "2026-12-23T02:03:31.045Z",
+  "elapsedMs": 22500005,
+  "intervalMs": 900000,
+  "packages": [
+    {
+      "name": "tally",
+      "packageDir": ".",
+      "planned": 25,
+      "attempted": 25,
+      "completed": 25,
+      "missed": 0
+    },
+    {
+      "name": "stats",
+      "packageDir": "internal/stats",
+      "planned": 25,
+      "attempted": 25,
+      "completed": 25,
+      "missed": 0
+    },
+    {
+      "name": "workledger",
+      "packageDir": ".",
+      "planned": 25,
+      "attempted": 25,
+      "completed": 25,
+      "missed": 0
+    }
+  ],
+  "investigations": [
+    {
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "target": "stats",
+      "dueAt": "2026-12-22T19:48:31.040Z",
+      "startedAt": "2026-12-22T19:49:19.079Z",
+      "finishedAt": "2026-12-22T19:51:21.316Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "2065fe70-3b6a-4e56-83ab-35c6601d8b14",
+      "report": "runs/a6fc8448-4df1-4452-9504-dccad898f71a/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "target": "tally",
+      "dueAt": "2026-12-22T19:48:31.040Z",
+      "startedAt": "2026-12-22T19:48:31.097Z",
+      "finishedAt": "2026-12-22T19:49:19.065Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "26e28fd1-7af1-4cba-b3b2-5666121703dc",
+      "report": "runs/189eaeef-4cd6-4ab9-9ffa-21fcaec3e049/report.json",
+      "disposition": "rate_limit"
+    },
+    {
+      "slot": "1710391a8a109c7a548169ffff359bfa057bdf4a7b20b08eb48750e43eb5b918",
+      "target": "workledger",
+      "dueAt": "2026-12-22T19:48:31.040Z",
+      "startedAt": "2026-12-22T19:51:21.325Z",
+      "finishedAt": "2026-12-22T19:51:40.844Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "068f8075-6e3c-4193-9b60-07084654aef2",
+      "report": "runs/97f91229-71ec-4780-b644-bafff964ac07/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "d77f670a38e87bd1a87bb4a4a1e2f1db8c7e586634a1149e43cfa72f162ab35f",
+      "target": "stats",
+      "dueAt": "2026-12-22T20:03:31.040Z",
+      "startedAt": "2026-12-22T20:03:31.092Z",
+      "finishedAt": "2026-12-22T20:03:49.518Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "832ec737-ccec-4624-8072-f5804dbb7d45",
+      "report": "runs/b4f7515d-d995-4e39-8069-e49ef4301840/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "11d355a8d3572d1c54d4c07849373bf6aee859a110eb2fe8a44c50185829c06e",
+      "target": "tally",
+      "dueAt": "2026-12-22T20:03:31.040Z",
+      "startedAt": "2026-12-22T20:04:09.294Z",
+      "finishedAt": "2026-12-22T20:04:28.099Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "10dcb182-dba0-4eeb-a17e-0790d9ba7b04",
+      "report": "runs/76f968b4-b96d-4e4a-81ff-27fd77db5bfe/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "8b7ec351fd3358fd6a4bea2126ffbcf6ab8acc5117b4dcc18885709e4c598f14",
+      "target": "workledger",
+      "dueAt": "2026-12-22T20:03:31.040Z",
+      "startedAt": "2026-12-22T20:03:49.529Z",
+      "finishedAt": "2026-12-22T20:04:09.282Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "2510abf8-10cf-4759-93c0-e5af8e49ec6d",
+      "report": "runs/2bff32ff-29ef-45ef-be5a-3e574f538c90/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "0c61c76605a52b7e8d94fae243121b058d460ad13772bd1672cac3bb2c87d682",
+      "target": "stats",
+      "dueAt": "2026-12-22T20:18:31.040Z",
+      "startedAt": "2026-12-22T20:19:09.148Z",
+      "finishedAt": "2026-12-22T20:19:27.953Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "99fa353a-285f-47eb-92ce-bb5ae1382aaa",
+      "report": "runs/30ff0a4c-9a73-44cf-bc28-7b004997051c/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "4b0d187b50ffbde698003dd50d7edbd5c124b05adba158cc42d2014e8da1a3c6",
+      "target": "tally",
+      "dueAt": "2026-12-22T20:18:31.040Z",
+      "startedAt": "2026-12-22T20:18:50.532Z",
+      "finishedAt": "2026-12-22T20:19:09.137Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "62788edd-05d3-4af7-96e9-ee0530cd19ed",
+      "report": "runs/f6bcf5bd-396f-4797-b4e2-d33f382a1421/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "1a71c7e7b0fadb7fcfb60a54c773378f993aefbe147d279a9caea1781423bf56",
+      "target": "workledger",
+      "dueAt": "2026-12-22T20:18:31.040Z",
+      "startedAt": "2026-12-22T20:18:31.084Z",
+      "finishedAt": "2026-12-22T20:18:50.520Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "223a49ab-91fc-4513-85f1-557372f457bb",
+      "report": "runs/531967e2-2623-44c8-9152-fcaada039a4f/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "2c83fb788949261308e0c25984e9ea5b8860ca0541f3fd3458c89c459d09d54c",
+      "target": "stats",
+      "dueAt": "2026-12-22T20:33:31.040Z",
+      "startedAt": "2026-12-22T20:33:49.593Z",
+      "finishedAt": "2026-12-22T20:34:08.116Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "5fcc448d-42ad-4df3-a786-aaf2b8026a71",
+      "report": "runs/eb6f4db8-0285-4cbd-9b2c-8beb510e7bb9/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "8c35f2b0e397029da4109c14249169312e079d0464b947dad341bc1c775b8bcf",
+      "target": "tally",
+      "dueAt": "2026-12-22T20:33:31.040Z",
+      "startedAt": "2026-12-22T20:33:31.090Z",
+      "finishedAt": "2026-12-22T20:33:49.582Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "f3926631-3ca9-466a-aebf-71b19e16b727",
+      "report": "runs/b4c79dfc-44f9-4acf-aed7-5801fad8bc48/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "c5654a16f9050f9529e52ebd60b5039cff4bb1bac40c356778abe0378131c7e1",
+      "target": "workledger",
+      "dueAt": "2026-12-22T20:33:31.040Z",
+      "startedAt": "2026-12-22T20:34:08.129Z",
+      "finishedAt": "2026-12-22T20:34:28.006Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "8d51ba6d-2915-4363-a45a-33f88488ed6b",
+      "report": "runs/c66e8def-773d-405e-a6e3-094ec56380f0/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "69dd040f18070a06e42ac90207e6c4a31ee37a5d8b4a77469cf94a3ae8043e72",
+      "target": "stats",
+      "dueAt": "2026-12-22T20:48:31.040Z",
+      "startedAt": "2026-12-22T20:48:31.103Z",
+      "finishedAt": "2026-12-22T20:48:49.679Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "76ee96b8-f88d-452b-b579-d0640563aa7d",
+      "report": "runs/cf3713ee-14bd-4567-aa99-caa982bebee6/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "84cc17d41bf8edc22252295fb1b371e96925016d9a6287219abb0f37195e0110",
+      "target": "tally",
+      "dueAt": "2026-12-22T20:48:31.040Z",
+      "startedAt": "2026-12-22T20:49:09.151Z",
+      "finishedAt": "2026-12-22T20:49:27.943Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "b8031dd3-45d5-4f8d-999a-848fd99d8023",
+      "report": "runs/392c33e5-0e06-47d8-b976-d4a1bbe9709b/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "8781b201aa332bc5fe0f97e1debc201e7b31ddc33a57b6914e529c7d68547fd0",
+      "target": "workledger",
+      "dueAt": "2026-12-22T20:48:31.040Z",
+      "startedAt": "2026-12-22T20:48:49.692Z",
+      "finishedAt": "2026-12-22T20:49:09.138Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "2553c009-b8a8-4516-ba17-8b1542751894",
+      "report": "runs/5425ebc9-359e-4b55-98ef-6d36f247a6e0/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "764e219ade7faa268f06f5019a2e63f9f66844c1f49b5f63a086089abc81757b",
+      "target": "stats",
+      "dueAt": "2026-12-22T21:03:31.040Z",
+      "startedAt": "2026-12-22T21:04:08.947Z",
+      "finishedAt": "2026-12-22T21:04:27.746Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "37d2e2e0-44f7-4517-bc7f-bfe80f0f9d30",
+      "report": "runs/83108fab-a6c9-4d7e-97c4-90746c4df1ed/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "7800fcd22369e857c232fd611456059b311d660677de299b385a7d73affd7208",
+      "target": "tally",
+      "dueAt": "2026-12-22T21:03:31.040Z",
+      "startedAt": "2026-12-22T21:03:50.460Z",
+      "finishedAt": "2026-12-22T21:04:08.935Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "00755367-c1a2-4d6d-9195-6de11a9432d3",
+      "report": "runs/8e710101-afa8-47c1-8070-2e370973ea28/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "84f0d8397f3159e8361fc13259ab981a3bfe0604e18fc36780ef60e2acb6b4ca",
+      "target": "workledger",
+      "dueAt": "2026-12-22T21:03:31.040Z",
+      "startedAt": "2026-12-22T21:03:31.095Z",
+      "finishedAt": "2026-12-22T21:03:50.447Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "40ca9172-a79d-4b00-aa2f-5f1cc56da412",
+      "report": "runs/b2cf4d71-e292-49e3-af68-d2e714527e17/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "ff5e67ef3329202573a803c12fc218b201780b10e29fe5673541b67b806f62ab",
+      "target": "stats",
+      "dueAt": "2026-12-22T21:18:31.040Z",
+      "startedAt": "2026-12-22T21:18:49.524Z",
+      "finishedAt": "2026-12-22T21:19:08.039Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "2c4123ff-a55a-4af5-ac5d-d9d959d69771",
+      "report": "runs/7fa8dd38-f4d4-4236-a04a-61b3da6f5ab6/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "868cc5b3cf4aee898255cdd8a4b45c97b02ffe132b0b15b97f6fbda2f013750b",
+      "target": "tally",
+      "dueAt": "2026-12-22T21:18:31.040Z",
+      "startedAt": "2026-12-22T21:18:31.093Z",
+      "finishedAt": "2026-12-22T21:18:49.509Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "f15ccb8f-c8be-4dd0-a15c-f5987e4df0f9",
+      "report": "runs/b3cb7a21-8201-4791-971c-120806107ac1/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "f03e3694d2dba42b59573dad67a90a7560714d3ee5815cbaa079eb50e5212018",
+      "target": "workledger",
+      "dueAt": "2026-12-22T21:18:31.040Z",
+      "startedAt": "2026-12-22T21:19:08.051Z",
+      "finishedAt": "2026-12-22T21:19:27.923Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "6d08c15d-cebf-4569-b95b-691e53dfdcac",
+      "report": "runs/a887210c-0ac0-4ad3-b706-238135fe39d9/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "272fda9fbff3a6e72ddc06ff83234f209a70d461b2b6fecac0e731e8c1090801",
+      "target": "stats",
+      "dueAt": "2026-12-22T21:33:31.040Z",
+      "startedAt": "2026-12-22T21:33:31.072Z",
+      "finishedAt": "2026-12-22T21:33:49.424Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "18b46649-7012-4c09-9330-67d60a7eb01d",
+      "report": "runs/6838a990-7a3e-47e4-a7eb-6b8346f3b37a/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "b7bdf4566c667be568cb368dd1a1bc8889f10475d88aad9aba9c03d8e3dbfcdc",
+      "target": "tally",
+      "dueAt": "2026-12-22T21:33:31.040Z",
+      "startedAt": "2026-12-22T21:34:08.888Z",
+      "finishedAt": "2026-12-22T21:34:27.713Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "3de53d8b-7402-4835-9887-5529f9c31ef3",
+      "report": "runs/e67ba408-5275-4cdf-a654-ac0200e0deb4/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "2419265b49a55cb39e9b1b7624122ed5d619bfd9ad54cdec83bcffb37a26554c",
+      "target": "workledger",
+      "dueAt": "2026-12-22T21:33:31.040Z",
+      "startedAt": "2026-12-22T21:33:49.438Z",
+      "finishedAt": "2026-12-22T21:34:08.876Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "3ee83eb4-2c13-4a7a-9eb2-25beb9c0f399",
+      "report": "runs/2d1c05b3-1c37-462d-b3eb-ab835909a4de/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "d73e25d512c36e36f0f1c8fb23c7c45a35af8e82f12d9cb3bb1fdb8e42501780",
+      "target": "stats",
+      "dueAt": "2026-12-22T21:48:31.040Z",
+      "startedAt": "2026-12-22T21:49:08.760Z",
+      "finishedAt": "2026-12-22T21:49:27.468Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "bff8dddc-446b-495d-b2d7-b1628ab883bb",
+      "report": "runs/31028db1-0ac9-4c69-a185-4e0f95ff667e/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "40f5d6c5a849f0a2049d437fc7b30945cda19caef402a6f98ce1f35e915eac4b",
+      "target": "tally",
+      "dueAt": "2026-12-22T21:48:31.040Z",
+      "startedAt": "2026-12-22T21:48:50.454Z",
+      "finishedAt": "2026-12-22T21:49:08.747Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "a46734ae-432c-41a5-a0a5-3cc3344b1df7",
+      "report": "runs/2ca26392-b82f-47d2-8ea3-3f70a28897d0/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "511198fd0363af253fc65a543887ee51c6308039273b31e8223629f1409e78e6",
+      "target": "workledger",
+      "dueAt": "2026-12-22T21:48:31.040Z",
+      "startedAt": "2026-12-22T21:48:31.090Z",
+      "finishedAt": "2026-12-22T21:48:50.442Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "3b34efef-c556-4f3b-aa65-0fa3cf73dd76",
+      "report": "runs/fcab4f76-b96f-4896-b2c4-92380fa72462/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "7be985ca3f30f9d94761dd90f15b286b8c7efecfeaf96f4e013f056d55b55629",
+      "target": "stats",
+      "dueAt": "2026-12-22T22:03:31.040Z",
+      "startedAt": "2026-12-22T22:03:49.397Z",
+      "finishedAt": "2026-12-22T22:04:07.765Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "23997d1e-5086-4753-8b87-4f99487422d3",
+      "report": "runs/e3e801aa-156e-40aa-9dbb-66e6492f7dd1/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "07e197a3ecbcb3d058d6320fb8f2d043ae3f81b13549718d481112ee493c2ccd",
+      "target": "tally",
+      "dueAt": "2026-12-22T22:03:31.040Z",
+      "startedAt": "2026-12-22T22:03:31.082Z",
+      "finishedAt": "2026-12-22T22:03:49.384Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "b0712ffe-ca62-4465-8d11-60479730570d",
+      "report": "runs/76c952fa-d113-4b4d-91f3-8366908d9dfd/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "42d047ba61b2ef62a86742d19cb5065084b4d789d3f0f0724d9b4eaa7fdd0f1c",
+      "target": "workledger",
+      "dueAt": "2026-12-22T22:03:31.040Z",
+      "startedAt": "2026-12-22T22:04:07.777Z",
+      "finishedAt": "2026-12-22T22:04:27.377Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "9945a93d-2829-4465-af6a-a56e06d0782e",
+      "report": "runs/85e7de7b-4a7d-4160-be90-d74a76628808/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "6398e3da4c88b44f75bc44934cf8a3a2fbc08dbc55ba01b4a2f08a15ba9002ee",
+      "target": "stats",
+      "dueAt": "2026-12-22T22:18:31.040Z",
+      "startedAt": "2026-12-22T22:18:31.084Z",
+      "finishedAt": "2026-12-22T22:18:49.450Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "1d114ed7-002f-477c-b4b6-4e8c433c1086",
+      "report": "runs/2b0f9032-836e-4691-8978-54ff80fc1611/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "aa9c26d6a01fa1dfce3c4a6b7c932fe0ccf604939a8ae354dadf454c76650aab",
+      "target": "tally",
+      "dueAt": "2026-12-22T22:18:31.040Z",
+      "startedAt": "2026-12-22T22:19:08.820Z",
+      "finishedAt": "2026-12-22T22:19:27.495Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "6b6e6d26-59cd-4242-948f-5d275ab291c3",
+      "report": "runs/b5deab40-5492-4fce-835c-392da3ff7fe6/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "db1c94eb98afe86054542dbfcb5a662d51f2d6e81b9bc96ecda7bbda0f255298",
+      "target": "workledger",
+      "dueAt": "2026-12-22T22:18:31.040Z",
+      "startedAt": "2026-12-22T22:18:49.459Z",
+      "finishedAt": "2026-12-22T22:19:08.809Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "d50d50b5-007a-427e-b1f0-9ea89306748d",
+      "report": "runs/731a0abf-d147-4f14-80b1-36434650ea64/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "e8319c164f5dff1f2b858f0a6f2067f27d56de98b453ff6a741529fdc03151d2",
+      "target": "stats",
+      "dueAt": "2026-12-22T22:33:31.040Z",
+      "startedAt": "2026-12-22T22:34:08.759Z",
+      "finishedAt": "2026-12-22T22:34:27.474Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "5d7d21c4-bb64-4584-9e4a-1817d62f0c4d",
+      "report": "runs/9fd18088-93fa-4a57-a316-0161e99e9647/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "f1ef5e2223203364a4df903ef9f814eb52ec715331ae1bd4e1e0b2bedc6a667c",
+      "target": "tally",
+      "dueAt": "2026-12-22T22:33:31.040Z",
+      "startedAt": "2026-12-22T22:33:50.406Z",
+      "finishedAt": "2026-12-22T22:34:08.749Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "f04e05af-023e-4881-8704-b002c951c17a",
+      "report": "runs/f842db00-2111-4b34-965b-8e2da1d29992/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "bb23cb7ceb0e6505a33bf1cc2bb13137fa8be88d89fdb63c8b84a9afc78d7f86",
+      "target": "workledger",
+      "dueAt": "2026-12-22T22:33:31.040Z",
+      "startedAt": "2026-12-22T22:33:31.094Z",
+      "finishedAt": "2026-12-22T22:33:50.393Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "c729db88-abd9-4e66-b47b-fc904b101870",
+      "report": "runs/855a3cbf-8a97-40a8-a087-387cfe57c795/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "6a5470f4e2f47407ea5d79d4e1a14ad9c0504274187720f6dfd72b18f10a07b2",
+      "target": "stats",
+      "dueAt": "2026-12-22T22:48:31.040Z",
+      "startedAt": "2026-12-22T22:48:49.497Z",
+      "finishedAt": "2026-12-22T22:49:07.895Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "025f0695-4b6a-455e-b51c-0fc60eeaead7",
+      "report": "runs/3655174b-89be-49ee-bab8-f325a2639f83/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "7d7096f795e31b87320c02c3e5b5829b7f2bd18bff8819e79e5fd50fc9dd6083",
+      "target": "tally",
+      "dueAt": "2026-12-22T22:48:31.040Z",
+      "startedAt": "2026-12-22T22:48:31.083Z",
+      "finishedAt": "2026-12-22T22:48:49.486Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "3adb859c-b189-4bd5-aeb0-6831ae49eac9",
+      "report": "runs/e70ff4fb-16f7-4ad6-901c-0e264f66f2e8/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "255765dfafd26c6d7f7077c88a4be95a32e3a5d3f2742ebbc22a2032afa28d7d",
+      "target": "workledger",
+      "dueAt": "2026-12-22T22:48:31.040Z",
+      "startedAt": "2026-12-22T22:49:07.907Z",
+      "finishedAt": "2026-12-22T22:49:27.574Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "6d9acf0b-40c9-4879-999b-12f721e0b132",
+      "report": "runs/4d8c0568-273a-488f-b730-8dad2eae63b1/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "e9743e1af691dfdb76518493c4a7772ac04364e11998213baa2664ec0b9f1228",
+      "target": "stats",
+      "dueAt": "2026-12-22T23:03:31.040Z",
+      "startedAt": "2026-12-22T23:03:31.087Z",
+      "finishedAt": "2026-12-22T23:03:49.465Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "362030be-c0ad-4790-8e51-f319755bbdd2",
+      "report": "runs/3141eb98-88f1-4987-9f42-48e8d288c5c3/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "dc64b5fc45e23b697db07e371ef456e7bf013d65baba088cf59a297c6001d77f",
+      "target": "tally",
+      "dueAt": "2026-12-22T23:03:31.040Z",
+      "startedAt": "2026-12-22T23:04:08.820Z",
+      "finishedAt": "2026-12-22T23:04:27.422Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "d135a694-82ad-416e-add3-d2402e3e67d9",
+      "report": "runs/7487f52f-ba81-4932-afb5-eda453622688/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "eaddcaa806db4b8ca70aab28038a9b7fbaef37de3918d7ccddec1117f0e2b31c",
+      "target": "workledger",
+      "dueAt": "2026-12-22T23:03:31.040Z",
+      "startedAt": "2026-12-22T23:03:49.474Z",
+      "finishedAt": "2026-12-22T23:04:08.808Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "2ff9e20f-cea5-41de-bd21-30c6d8894e94",
+      "report": "runs/fe3b0e0c-d3dd-42b2-aec5-92a3c49f0385/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "fa8f9995505e6af089c0efe7967a620f4c649248c30e59ce4f58e7e896a41941",
+      "target": "stats",
+      "dueAt": "2026-12-22T23:18:31.040Z",
+      "startedAt": "2026-12-22T23:19:08.934Z",
+      "finishedAt": "2026-12-22T23:19:27.644Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "1dde10ff-b48d-4f51-a877-bb115bb5a0e5",
+      "report": "runs/4f60f170-e237-4ce4-a1a5-69da9235d55f/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "70f9022d7a536310bac368f7007c16568ed25fa1c466e7bac177a006e222755c",
+      "target": "tally",
+      "dueAt": "2026-12-22T23:18:31.040Z",
+      "startedAt": "2026-12-22T23:18:50.542Z",
+      "finishedAt": "2026-12-22T23:19:08.923Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "54fd57d8-4425-403f-ad88-e2901353629e",
+      "report": "runs/6aa71963-ba97-48b1-9b25-50b3e2b82969/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "1bf5923e9d8c709a0b5dfbf4c67c47d4d6eedbd9adcf872c76c2ab07f8dd141b",
+      "target": "workledger",
+      "dueAt": "2026-12-22T23:18:31.040Z",
+      "startedAt": "2026-12-22T23:18:31.104Z",
+      "finishedAt": "2026-12-22T23:18:50.530Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "2dba7cbf-2cbe-4995-80c1-3dcd4e32541d",
+      "report": "runs/94f433e6-28b8-40ef-ae38-df16302af20c/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "a27b10618012681c5ff1861c527e701046ebd183b574df6ba79437b37715b973",
+      "target": "stats",
+      "dueAt": "2026-12-22T23:33:31.040Z",
+      "startedAt": "2026-12-22T23:33:49.381Z",
+      "finishedAt": "2026-12-22T23:34:07.789Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "8c8ed331-b5d8-4d80-ac50-26cbaf682ff4",
+      "report": "runs/bf6d7680-6612-4253-9725-7300f49d2d37/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "58312198102a2e3c97f574433902b38b0f1ddfc388cad3ca28332ab2839e6d17",
+      "target": "tally",
+      "dueAt": "2026-12-22T23:33:31.040Z",
+      "startedAt": "2026-12-22T23:33:31.082Z",
+      "finishedAt": "2026-12-22T23:33:49.370Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "50fc3c2f-bb8b-416f-85a9-276e34d9bd27",
+      "report": "runs/fb418910-0b2c-471f-b986-2ded13009326/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "688a32e7b781308fef7f46629d01f730a57221d779b10828503f98f8d1a75baa",
+      "target": "workledger",
+      "dueAt": "2026-12-22T23:33:31.040Z",
+      "startedAt": "2026-12-22T23:34:07.815Z",
+      "finishedAt": "2026-12-22T23:34:27.516Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "34d060f8-56d2-4637-8a6a-3cf51573ad6b",
+      "report": "runs/cc5ad69e-67ed-4ed0-af2b-2903202c15b0/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "e80c2779e1307596eb70f156f04d709a3d716d58df9e836a31e552431843411b",
+      "target": "stats",
+      "dueAt": "2026-12-22T23:48:31.040Z",
+      "startedAt": "2026-12-22T23:48:31.107Z",
+      "finishedAt": "2026-12-22T23:48:49.420Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "29213aa9-6413-4a0f-b5c8-524ea635b70f",
+      "report": "runs/e58d4801-0f53-466e-905f-1d106df2f2bb/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "6e4f545875c16c6624afd48671a0425a4be662f074ed2732c5fd4527b968cd3f",
+      "target": "tally",
+      "dueAt": "2026-12-22T23:48:31.040Z",
+      "startedAt": "2026-12-22T23:49:08.802Z",
+      "finishedAt": "2026-12-22T23:49:27.592Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "7e7d6bda-c7bd-4c53-8779-58abf2d13f8e",
+      "report": "runs/048fcb8f-fa61-468b-83c5-bff5e36165de/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "9393f5875b57b3f83911648cb37846db15974ea56d1e91c8767cfa5c2008d866",
+      "target": "workledger",
+      "dueAt": "2026-12-22T23:48:31.040Z",
+      "startedAt": "2026-12-22T23:48:49.430Z",
+      "finishedAt": "2026-12-22T23:49:08.791Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "fe9886d1-f0a0-47bb-9218-847e58b1aeb7",
+      "report": "runs/a86567cc-9cae-4f3e-8f71-6c624d52d1b5/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "bb2a5b3177d09818f6e1a23ca395150726fd5ea47379675b5afc5e37a64468e2",
+      "target": "stats",
+      "dueAt": "2026-12-23T00:03:31.040Z",
+      "startedAt": "2026-12-23T00:04:08.862Z",
+      "finishedAt": "2026-12-23T00:04:27.493Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "04a68e06-b128-4528-a432-f3f13fa2ada3",
+      "report": "runs/2cc52181-52f0-44aa-a7d4-3e24305421c4/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "36ee3b08625ca2a74637c00c999a7e508e863d52d122633ca0fa9819ff370e79",
+      "target": "tally",
+      "dueAt": "2026-12-23T00:03:31.040Z",
+      "startedAt": "2026-12-23T00:03:50.460Z",
+      "finishedAt": "2026-12-23T00:04:08.851Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "ea2448a2-6fed-4aeb-8f26-eb802e86acf2",
+      "report": "runs/04a736a6-59d3-4ce6-b166-38fdc0401ea1/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "464387b38e11c994e42dcd9dd2cba91c8cf73d1660393ff12a8d502265a1ff97",
+      "target": "workledger",
+      "dueAt": "2026-12-23T00:03:31.040Z",
+      "startedAt": "2026-12-23T00:03:31.096Z",
+      "finishedAt": "2026-12-23T00:03:50.448Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "a6ee92ea-4e71-45e6-a878-30eeaf796a9d",
+      "report": "runs/8867da21-598c-4e83-ba32-f614142691d7/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "307968afbf75a63dc837748b0c28ef449cdbacd328d0b752aa1b5a8b16a13570",
+      "target": "stats",
+      "dueAt": "2026-12-23T00:18:31.040Z",
+      "startedAt": "2026-12-23T00:18:49.475Z",
+      "finishedAt": "2026-12-23T00:19:07.818Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "c5fe53f2-620a-487c-bd68-415d914c9f73",
+      "report": "runs/c51685af-116f-4aa9-a925-5a2fbb1b560b/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "bef47a6995af0e22392ed60729ce0e8ac06a13e79cad5ea6003c8556d5f99aa4",
+      "target": "tally",
+      "dueAt": "2026-12-23T00:18:31.040Z",
+      "startedAt": "2026-12-23T00:18:31.094Z",
+      "finishedAt": "2026-12-23T00:18:49.464Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "906756a6-022e-4d0a-87bd-3bb4973d61ee",
+      "report": "runs/3572aa61-bef1-41e9-a48c-d5eebc8f6be3/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "71f2f0ef0025df16510714aea8b159ea64b1b35731755784b44a25bccce0a2b4",
+      "target": "workledger",
+      "dueAt": "2026-12-23T00:18:31.040Z",
+      "startedAt": "2026-12-23T00:19:07.827Z",
+      "finishedAt": "2026-12-23T00:19:27.425Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "b02bc377-8cd1-4db1-8fe8-64894d064361",
+      "report": "runs/34308d96-3bea-4896-94f5-6ac13e1f1126/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "46120f201440a45ccc08e9cb3b7c0424ae73a0d031156a49fac25763781e2d44",
+      "target": "stats",
+      "dueAt": "2026-12-23T00:33:31.040Z",
+      "startedAt": "2026-12-23T00:33:31.086Z",
+      "finishedAt": "2026-12-23T00:33:49.374Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "2b58f09a-e50e-49a1-a577-5fc3ced5a081",
+      "report": "runs/c64cb6ea-934d-471a-b3f6-6bb8939a3265/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "515d5c93f4e70c497d1cf46bdcfd4a628c776ac1e373fb86ee9ada2fedbee19c",
+      "target": "tally",
+      "dueAt": "2026-12-23T00:33:31.040Z",
+      "startedAt": "2026-12-23T00:34:08.755Z",
+      "finishedAt": "2026-12-23T00:34:27.394Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "61e2830b-19b2-4cfa-a473-a6bd5ccb708d",
+      "report": "runs/ad686501-bcee-4b12-8fe7-5c7ece3a3a5c/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "730f0a6fc738923642db0dfaa92f0186a4eebf65d7af1353957ec0dc6d1abfe6",
+      "target": "workledger",
+      "dueAt": "2026-12-23T00:33:31.040Z",
+      "startedAt": "2026-12-23T00:33:49.383Z",
+      "finishedAt": "2026-12-23T00:34:08.742Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "06bf198b-f7a4-4bee-9c97-dd4e2ba5e6da",
+      "report": "runs/80ac46b2-2edd-47d2-ab19-b01685a692d5/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "f7d15b1fc6934e3b8b04a250c88f7451cebc3d2889d5427b4a9abea7b6e9c4b1",
+      "target": "stats",
+      "dueAt": "2026-12-23T00:48:31.040Z",
+      "startedAt": "2026-12-23T00:49:08.823Z",
+      "finishedAt": "2026-12-23T00:49:27.464Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "f42e2c58-08f9-467d-a07b-ac1923239498",
+      "report": "runs/950d0da3-d60f-4343-b0f5-b2f6144892ab/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "c69e35291eda4d95a5e10c6ec75e6a343caeaf6c4ba2d215f001a3bca002f139",
+      "target": "tally",
+      "dueAt": "2026-12-23T00:48:31.040Z",
+      "startedAt": "2026-12-23T00:48:50.459Z",
+      "finishedAt": "2026-12-23T00:49:08.807Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "2d6cf285-36ee-4f64-8d87-679637d76985",
+      "report": "runs/9834cffa-0251-45e7-9999-9967b839f7a7/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "019794df2033292d1d1c8d6e86822297fa489d2729df17f4c416b10090ae2672",
+      "target": "workledger",
+      "dueAt": "2026-12-23T00:48:31.040Z",
+      "startedAt": "2026-12-23T00:48:31.090Z",
+      "finishedAt": "2026-12-23T00:48:50.450Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "7b4c0a1a-c7b7-4af7-ba07-1a384874d371",
+      "report": "runs/5fb5178b-4667-48c9-80d7-17f72755c46a/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "15677ae8e4628c505d74601eaca7c4765b30156526780c77a5c49567e2cdbff2",
+      "target": "stats",
+      "dueAt": "2026-12-23T01:03:31.040Z",
+      "startedAt": "2026-12-23T01:03:49.462Z",
+      "finishedAt": "2026-12-23T01:04:07.749Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "80645db1-9903-4ee8-8e40-18179d7e33ef",
+      "report": "runs/935bbaa0-71c7-4050-9fd1-f860ca37c63b/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "3b591fa5dca1a670fca398bf59f488b13bf09716490431e8b01b62c54c030e0c",
+      "target": "tally",
+      "dueAt": "2026-12-23T01:03:31.040Z",
+      "startedAt": "2026-12-23T01:03:31.085Z",
+      "finishedAt": "2026-12-23T01:03:49.451Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "61fca78e-c28b-46b8-b73a-82cff8115138",
+      "report": "runs/35f478a8-a571-4dbf-9bb4-49ae7ede6e8d/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "521808e991ad6e0410a2ac9289be4a393ae83b8950d5a362cab3da2087cd3750",
+      "target": "workledger",
+      "dueAt": "2026-12-23T01:03:31.040Z",
+      "startedAt": "2026-12-23T01:04:07.762Z",
+      "finishedAt": "2026-12-23T01:04:27.420Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "31aef972-abea-4f88-bf38-5ed00335f9a6",
+      "report": "runs/60c0ccfe-e2c9-41bb-90ea-6d528e6f56b1/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "3ea12e59fa74781c5e9f55cb442ed632d63721d8bdb02b6ae1cb2bb930ed7482",
+      "target": "stats",
+      "dueAt": "2026-12-23T01:18:31.040Z",
+      "startedAt": "2026-12-23T01:18:31.100Z",
+      "finishedAt": "2026-12-23T01:18:49.330Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "9b78c154-fca1-4e20-9720-48f0ea390c30",
+      "report": "runs/dd14fdf6-f1c1-48b9-aac5-af0eb20d8c9e/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "0ddc11ff3b091b099c4a02f35812992703db67bffb65cd53b542c073ded13712",
+      "target": "tally",
+      "dueAt": "2026-12-23T01:18:31.040Z",
+      "startedAt": "2026-12-23T01:19:08.737Z",
+      "finishedAt": "2026-12-23T01:19:27.381Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "818c71ee-28e6-492f-8014-e4c81382d287",
+      "report": "runs/c68343bd-5eff-409f-bb35-361ccd9624b0/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "235cebb8ff90c80e43db6b21466ed0e8611cec77cc5d449f34da3a681e8609b8",
+      "target": "workledger",
+      "dueAt": "2026-12-23T01:18:31.040Z",
+      "startedAt": "2026-12-23T01:18:49.340Z",
+      "finishedAt": "2026-12-23T01:19:08.726Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "d2e9e0fc-f3d3-4d66-a25b-67faa2436a19",
+      "report": "runs/fd0b5c2b-0cbd-4a1f-987d-0d1d8e393b70/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "f817aecc2dd53ecaa80bf738d7cf4b9d27bbfe299b0cef76fc701d671b69b296",
+      "target": "stats",
+      "dueAt": "2026-12-23T01:33:31.040Z",
+      "startedAt": "2026-12-23T01:34:08.762Z",
+      "finishedAt": "2026-12-23T01:34:27.475Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "9913997a-d58c-4099-8d92-a6f296acbb93",
+      "report": "runs/059762f6-d6e1-44b2-87b6-7023550af016/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "f36d1fe9bfc1156755d1b06c4f24dab3563c4cba7551a8561e0c7018cf638aa4",
+      "target": "tally",
+      "dueAt": "2026-12-23T01:33:31.040Z",
+      "startedAt": "2026-12-23T01:33:50.403Z",
+      "finishedAt": "2026-12-23T01:34:08.750Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "58b573ba-d629-4735-a3be-8936c840184d",
+      "report": "runs/2c934c00-6ea6-4594-8f19-47afa58f4841/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "2ddf641279f641b56e14eb4fac01572a1b3932753335d24fc12a0f8c6ad4be5b",
+      "target": "workledger",
+      "dueAt": "2026-12-23T01:33:31.040Z",
+      "startedAt": "2026-12-23T01:33:31.083Z",
+      "finishedAt": "2026-12-23T01:33:50.390Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "541c59b3-ebdb-4db9-9070-467586ee244d",
+      "report": "runs/7605cc71-777d-4529-9722-eab8ccca956e/report.json",
+      "disposition": null
+    },
+    {
+      "slot": "7ee98a0e0ad3922f96031ab816a67ec637bc6e3a0393b1f062796814f8cda475",
+      "target": "stats",
+      "dueAt": "2026-12-23T01:48:31.040Z",
+      "startedAt": "2026-12-23T01:49:00.196Z",
+      "finishedAt": "2026-12-23T01:49:23.265Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 7,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 18,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.func1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/summary_test.go",
+          "line": 20,
+          "function": "nightshift.example/collector/internal/stats.TestParallelObservations.gowrap1()",
+          "test": "TestParallelObservations"
+        },
+        {
+          "file": "internal/stats/sample_window.go",
+          "line": 6,
+          "function": "nightshift.example/collector/internal/stats.(*Window).Observe()",
+          "test": "TestParallelObservations"
+        }
+      ],
+      "investigationId": "5cd903c1-5ee2-4182-8a69-4d4635d3606b",
+      "report": "runs/a7c4c820-330a-44f4-be68-853c96ca3a5f/report.json",
+      "disposition": "session_budget"
+    },
+    {
+      "slot": "a1b39dd1d181bdcb0595809297f033d87b7f615feab8ef4435f19ab1ca009f2f",
+      "target": "tally",
+      "dueAt": "2026-12-23T01:48:31.040Z",
+      "startedAt": "2026-12-23T01:48:31.086Z",
+      "finishedAt": "2026-12-23T01:49:00.182Z",
+      "outcome": "RACE_DETECTED",
+      "locations": [
+        {
+          "file": "accumulator.go",
+          "line": 5,
+          "function": "nightshift.example/tally.(*Accumulator).Add()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 20,
+          "function": "nightshift.example/tally_test.TestParallelAdd.func1()",
+          "test": "TestParallelAdd"
+        },
+        {
+          "file": "parallel_test.go",
+          "line": 22,
+          "function": "nightshift.example/tally_test.TestParallelAdd.gowrap1()",
+          "test": "TestParallelAdd"
+        }
+      ],
+      "investigationId": "db80c334-e4d5-44f5-9999-e4c27dff8b9a",
+      "report": "runs/f8038de4-3ba8-46b0-92f8-e0aa054672f9/report.json",
+      "disposition": "duplicate_problem"
+    },
+    {
+      "slot": "0f584f62bd56bbbc86371240647e070c2ec0de9ddc72516091b0f95a2acea1b4",
+      "target": "workledger",
+      "dueAt": "2026-12-23T01:48:31.040Z",
+      "startedAt": "2026-12-23T01:49:23.282Z",
+      "finishedAt": "2026-12-23T01:49:42.661Z",
+      "outcome": "CLEAN",
+      "locations": [],
+      "investigationId": "e0676ef7-c82c-4a94-be4d-44bc51a11f9d",
+      "report": "runs/65f6ff82-a87b-40b4-88ab-f518e3ed7a08/report.json",
+      "disposition": null
+    }
+  ],
+  "findings": [
+    {
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "timestamp": "2026-12-22T19:49:02.352Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "new"
+    },
+    {
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "timestamp": "2026-12-22T19:49:49.036Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "new"
+    },
+    {
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "timestamp": "2026-12-22T19:49:49.036Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "new"
+    },
+    {
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "timestamp": "2026-12-22T19:49:49.036Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "new"
+    },
+    {
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "timestamp": "2026-12-22T19:49:49.036Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "new"
+    },
+    {
+      "slot": "d77f670a38e87bd1a87bb4a4a1e2f1db8c7e586634a1149e43cfa72f162ab35f",
+      "timestamp": "2026-12-22T20:03:49.492Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "d77f670a38e87bd1a87bb4a4a1e2f1db8c7e586634a1149e43cfa72f162ab35f",
+      "timestamp": "2026-12-22T20:03:49.492Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "d77f670a38e87bd1a87bb4a4a1e2f1db8c7e586634a1149e43cfa72f162ab35f",
+      "timestamp": "2026-12-22T20:03:49.492Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "11d355a8d3572d1c54d4c07849373bf6aee859a110eb2fe8a44c50185829c06e",
+      "timestamp": "2026-12-22T20:04:28.070Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "4b0d187b50ffbde698003dd50d7edbd5c124b05adba158cc42d2014e8da1a3c6",
+      "timestamp": "2026-12-22T20:19:09.108Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "0c61c76605a52b7e8d94fae243121b058d460ad13772bd1672cac3bb2c87d682",
+      "timestamp": "2026-12-22T20:19:27.926Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "0c61c76605a52b7e8d94fae243121b058d460ad13772bd1672cac3bb2c87d682",
+      "timestamp": "2026-12-22T20:19:27.926Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "0c61c76605a52b7e8d94fae243121b058d460ad13772bd1672cac3bb2c87d682",
+      "timestamp": "2026-12-22T20:19:27.926Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "0c61c76605a52b7e8d94fae243121b058d460ad13772bd1672cac3bb2c87d682",
+      "timestamp": "2026-12-22T20:19:27.926Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "8c35f2b0e397029da4109c14249169312e079d0464b947dad341bc1c775b8bcf",
+      "timestamp": "2026-12-22T20:33:49.558Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "2c83fb788949261308e0c25984e9ea5b8860ca0541f3fd3458c89c459d09d54c",
+      "timestamp": "2026-12-22T20:34:08.092Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "2c83fb788949261308e0c25984e9ea5b8860ca0541f3fd3458c89c459d09d54c",
+      "timestamp": "2026-12-22T20:34:08.092Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "69dd040f18070a06e42ac90207e6c4a31ee37a5d8b4a77469cf94a3ae8043e72",
+      "timestamp": "2026-12-22T20:48:49.655Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "69dd040f18070a06e42ac90207e6c4a31ee37a5d8b4a77469cf94a3ae8043e72",
+      "timestamp": "2026-12-22T20:48:49.655Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "69dd040f18070a06e42ac90207e6c4a31ee37a5d8b4a77469cf94a3ae8043e72",
+      "timestamp": "2026-12-22T20:48:49.655Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "69dd040f18070a06e42ac90207e6c4a31ee37a5d8b4a77469cf94a3ae8043e72",
+      "timestamp": "2026-12-22T20:48:49.655Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "84cc17d41bf8edc22252295fb1b371e96925016d9a6287219abb0f37195e0110",
+      "timestamp": "2026-12-22T20:49:27.916Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7800fcd22369e857c232fd611456059b311d660677de299b385a7d73affd7208",
+      "timestamp": "2026-12-22T21:04:08.909Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "764e219ade7faa268f06f5019a2e63f9f66844c1f49b5f63a086089abc81757b",
+      "timestamp": "2026-12-22T21:04:27.719Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "764e219ade7faa268f06f5019a2e63f9f66844c1f49b5f63a086089abc81757b",
+      "timestamp": "2026-12-22T21:04:27.719Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "764e219ade7faa268f06f5019a2e63f9f66844c1f49b5f63a086089abc81757b",
+      "timestamp": "2026-12-22T21:04:27.719Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "764e219ade7faa268f06f5019a2e63f9f66844c1f49b5f63a086089abc81757b",
+      "timestamp": "2026-12-22T21:04:27.719Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "868cc5b3cf4aee898255cdd8a4b45c97b02ffe132b0b15b97f6fbda2f013750b",
+      "timestamp": "2026-12-22T21:18:49.486Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "ff5e67ef3329202573a803c12fc218b201780b10e29fe5673541b67b806f62ab",
+      "timestamp": "2026-12-22T21:19:08.014Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "ff5e67ef3329202573a803c12fc218b201780b10e29fe5673541b67b806f62ab",
+      "timestamp": "2026-12-22T21:19:08.014Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "ff5e67ef3329202573a803c12fc218b201780b10e29fe5673541b67b806f62ab",
+      "timestamp": "2026-12-22T21:19:08.014Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "272fda9fbff3a6e72ddc06ff83234f209a70d461b2b6fecac0e731e8c1090801",
+      "timestamp": "2026-12-22T21:33:49.394Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "272fda9fbff3a6e72ddc06ff83234f209a70d461b2b6fecac0e731e8c1090801",
+      "timestamp": "2026-12-22T21:33:49.394Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "272fda9fbff3a6e72ddc06ff83234f209a70d461b2b6fecac0e731e8c1090801",
+      "timestamp": "2026-12-22T21:33:49.394Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "b7bdf4566c667be568cb368dd1a1bc8889f10475d88aad9aba9c03d8e3dbfcdc",
+      "timestamp": "2026-12-22T21:34:27.689Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "40f5d6c5a849f0a2049d437fc7b30945cda19caef402a6f98ce1f35e915eac4b",
+      "timestamp": "2026-12-22T21:49:08.722Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "d73e25d512c36e36f0f1c8fb23c7c45a35af8e82f12d9cb3bb1fdb8e42501780",
+      "timestamp": "2026-12-22T21:49:27.445Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "d73e25d512c36e36f0f1c8fb23c7c45a35af8e82f12d9cb3bb1fdb8e42501780",
+      "timestamp": "2026-12-22T21:49:27.445Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "d73e25d512c36e36f0f1c8fb23c7c45a35af8e82f12d9cb3bb1fdb8e42501780",
+      "timestamp": "2026-12-22T21:49:27.445Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "07e197a3ecbcb3d058d6320fb8f2d043ae3f81b13549718d481112ee493c2ccd",
+      "timestamp": "2026-12-22T22:03:49.357Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7be985ca3f30f9d94761dd90f15b286b8c7efecfeaf96f4e013f056d55b55629",
+      "timestamp": "2026-12-22T22:04:07.740Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7be985ca3f30f9d94761dd90f15b286b8c7efecfeaf96f4e013f056d55b55629",
+      "timestamp": "2026-12-22T22:04:07.740Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7be985ca3f30f9d94761dd90f15b286b8c7efecfeaf96f4e013f056d55b55629",
+      "timestamp": "2026-12-22T22:04:07.740Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7be985ca3f30f9d94761dd90f15b286b8c7efecfeaf96f4e013f056d55b55629",
+      "timestamp": "2026-12-22T22:04:07.740Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6398e3da4c88b44f75bc44934cf8a3a2fbc08dbc55ba01b4a2f08a15ba9002ee",
+      "timestamp": "2026-12-22T22:18:49.411Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6398e3da4c88b44f75bc44934cf8a3a2fbc08dbc55ba01b4a2f08a15ba9002ee",
+      "timestamp": "2026-12-22T22:18:49.411Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6398e3da4c88b44f75bc44934cf8a3a2fbc08dbc55ba01b4a2f08a15ba9002ee",
+      "timestamp": "2026-12-22T22:18:49.411Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6398e3da4c88b44f75bc44934cf8a3a2fbc08dbc55ba01b4a2f08a15ba9002ee",
+      "timestamp": "2026-12-22T22:18:49.411Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "aa9c26d6a01fa1dfce3c4a6b7c932fe0ccf604939a8ae354dadf454c76650aab",
+      "timestamp": "2026-12-22T22:19:27.471Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f1ef5e2223203364a4df903ef9f814eb52ec715331ae1bd4e1e0b2bedc6a667c",
+      "timestamp": "2026-12-22T22:34:08.723Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e8319c164f5dff1f2b858f0a6f2067f27d56de98b453ff6a741529fdc03151d2",
+      "timestamp": "2026-12-22T22:34:27.451Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e8319c164f5dff1f2b858f0a6f2067f27d56de98b453ff6a741529fdc03151d2",
+      "timestamp": "2026-12-22T22:34:27.451Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e8319c164f5dff1f2b858f0a6f2067f27d56de98b453ff6a741529fdc03151d2",
+      "timestamp": "2026-12-22T22:34:27.451Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e8319c164f5dff1f2b858f0a6f2067f27d56de98b453ff6a741529fdc03151d2",
+      "timestamp": "2026-12-22T22:34:27.451Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7d7096f795e31b87320c02c3e5b5829b7f2bd18bff8819e79e5fd50fc9dd6083",
+      "timestamp": "2026-12-22T22:48:49.456Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6a5470f4e2f47407ea5d79d4e1a14ad9c0504274187720f6dfd72b18f10a07b2",
+      "timestamp": "2026-12-22T22:49:07.867Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6a5470f4e2f47407ea5d79d4e1a14ad9c0504274187720f6dfd72b18f10a07b2",
+      "timestamp": "2026-12-22T22:49:07.867Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6a5470f4e2f47407ea5d79d4e1a14ad9c0504274187720f6dfd72b18f10a07b2",
+      "timestamp": "2026-12-22T22:49:07.867Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e9743e1af691dfdb76518493c4a7772ac04364e11998213baa2664ec0b9f1228",
+      "timestamp": "2026-12-22T23:03:49.435Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e9743e1af691dfdb76518493c4a7772ac04364e11998213baa2664ec0b9f1228",
+      "timestamp": "2026-12-22T23:03:49.435Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e9743e1af691dfdb76518493c4a7772ac04364e11998213baa2664ec0b9f1228",
+      "timestamp": "2026-12-22T23:03:49.435Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e9743e1af691dfdb76518493c4a7772ac04364e11998213baa2664ec0b9f1228",
+      "timestamp": "2026-12-22T23:03:49.435Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "dc64b5fc45e23b697db07e371ef456e7bf013d65baba088cf59a297c6001d77f",
+      "timestamp": "2026-12-22T23:04:27.396Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "70f9022d7a536310bac368f7007c16568ed25fa1c466e7bac177a006e222755c",
+      "timestamp": "2026-12-22T23:19:08.895Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "fa8f9995505e6af089c0efe7967a620f4c649248c30e59ce4f58e7e896a41941",
+      "timestamp": "2026-12-22T23:19:27.613Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "fa8f9995505e6af089c0efe7967a620f4c649248c30e59ce4f58e7e896a41941",
+      "timestamp": "2026-12-22T23:19:27.613Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "fa8f9995505e6af089c0efe7967a620f4c649248c30e59ce4f58e7e896a41941",
+      "timestamp": "2026-12-22T23:19:27.613Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "fa8f9995505e6af089c0efe7967a620f4c649248c30e59ce4f58e7e896a41941",
+      "timestamp": "2026-12-22T23:19:27.613Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "58312198102a2e3c97f574433902b38b0f1ddfc388cad3ca28332ab2839e6d17",
+      "timestamp": "2026-12-22T23:33:49.343Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "a27b10618012681c5ff1861c527e701046ebd183b574df6ba79437b37715b973",
+      "timestamp": "2026-12-22T23:34:07.761Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "a27b10618012681c5ff1861c527e701046ebd183b574df6ba79437b37715b973",
+      "timestamp": "2026-12-22T23:34:07.761Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "a27b10618012681c5ff1861c527e701046ebd183b574df6ba79437b37715b973",
+      "timestamp": "2026-12-22T23:34:07.761Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "a27b10618012681c5ff1861c527e701046ebd183b574df6ba79437b37715b973",
+      "timestamp": "2026-12-22T23:34:07.761Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e80c2779e1307596eb70f156f04d709a3d716d58df9e836a31e552431843411b",
+      "timestamp": "2026-12-22T23:48:49.389Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e80c2779e1307596eb70f156f04d709a3d716d58df9e836a31e552431843411b",
+      "timestamp": "2026-12-22T23:48:49.389Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e80c2779e1307596eb70f156f04d709a3d716d58df9e836a31e552431843411b",
+      "timestamp": "2026-12-22T23:48:49.389Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "e80c2779e1307596eb70f156f04d709a3d716d58df9e836a31e552431843411b",
+      "timestamp": "2026-12-22T23:48:49.389Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "6e4f545875c16c6624afd48671a0425a4be662f074ed2732c5fd4527b968cd3f",
+      "timestamp": "2026-12-22T23:49:27.563Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "36ee3b08625ca2a74637c00c999a7e508e863d52d122633ca0fa9819ff370e79",
+      "timestamp": "2026-12-23T00:04:08.828Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "bb2a5b3177d09818f6e1a23ca395150726fd5ea47379675b5afc5e37a64468e2",
+      "timestamp": "2026-12-23T00:04:27.466Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "bb2a5b3177d09818f6e1a23ca395150726fd5ea47379675b5afc5e37a64468e2",
+      "timestamp": "2026-12-23T00:04:27.466Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "bb2a5b3177d09818f6e1a23ca395150726fd5ea47379675b5afc5e37a64468e2",
+      "timestamp": "2026-12-23T00:04:27.466Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "bef47a6995af0e22392ed60729ce0e8ac06a13e79cad5ea6003c8556d5f99aa4",
+      "timestamp": "2026-12-23T00:18:49.434Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "307968afbf75a63dc837748b0c28ef449cdbacd328d0b752aa1b5a8b16a13570",
+      "timestamp": "2026-12-23T00:19:07.796Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "307968afbf75a63dc837748b0c28ef449cdbacd328d0b752aa1b5a8b16a13570",
+      "timestamp": "2026-12-23T00:19:07.796Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "307968afbf75a63dc837748b0c28ef449cdbacd328d0b752aa1b5a8b16a13570",
+      "timestamp": "2026-12-23T00:19:07.796Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "307968afbf75a63dc837748b0c28ef449cdbacd328d0b752aa1b5a8b16a13570",
+      "timestamp": "2026-12-23T00:19:07.796Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "46120f201440a45ccc08e9cb3b7c0424ae73a0d031156a49fac25763781e2d44",
+      "timestamp": "2026-12-23T00:33:49.353Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "46120f201440a45ccc08e9cb3b7c0424ae73a0d031156a49fac25763781e2d44",
+      "timestamp": "2026-12-23T00:33:49.353Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "515d5c93f4e70c497d1cf46bdcfd4a628c776ac1e373fb86ee9ada2fedbee19c",
+      "timestamp": "2026-12-23T00:34:27.372Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "c69e35291eda4d95a5e10c6ec75e6a343caeaf6c4ba2d215f001a3bca002f139",
+      "timestamp": "2026-12-23T00:49:08.778Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f7d15b1fc6934e3b8b04a250c88f7451cebc3d2889d5427b4a9abea7b6e9c4b1",
+      "timestamp": "2026-12-23T00:49:27.438Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f7d15b1fc6934e3b8b04a250c88f7451cebc3d2889d5427b4a9abea7b6e9c4b1",
+      "timestamp": "2026-12-23T00:49:27.438Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f7d15b1fc6934e3b8b04a250c88f7451cebc3d2889d5427b4a9abea7b6e9c4b1",
+      "timestamp": "2026-12-23T00:49:27.438Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f7d15b1fc6934e3b8b04a250c88f7451cebc3d2889d5427b4a9abea7b6e9c4b1",
+      "timestamp": "2026-12-23T00:49:27.438Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "3b591fa5dca1a670fca398bf59f488b13bf09716490431e8b01b62c54c030e0c",
+      "timestamp": "2026-12-23T01:03:49.418Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "15677ae8e4628c505d74601eaca7c4765b30156526780c77a5c49567e2cdbff2",
+      "timestamp": "2026-12-23T01:04:07.726Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "15677ae8e4628c505d74601eaca7c4765b30156526780c77a5c49567e2cdbff2",
+      "timestamp": "2026-12-23T01:04:07.726Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "15677ae8e4628c505d74601eaca7c4765b30156526780c77a5c49567e2cdbff2",
+      "timestamp": "2026-12-23T01:04:07.726Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "3ea12e59fa74781c5e9f55cb442ed632d63721d8bdb02b6ae1cb2bb930ed7482",
+      "timestamp": "2026-12-23T01:18:49.308Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "3ea12e59fa74781c5e9f55cb442ed632d63721d8bdb02b6ae1cb2bb930ed7482",
+      "timestamp": "2026-12-23T01:18:49.308Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "0ddc11ff3b091b099c4a02f35812992703db67bffb65cd53b542c073ded13712",
+      "timestamp": "2026-12-23T01:19:27.359Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f36d1fe9bfc1156755d1b06c4f24dab3563c4cba7551a8561e0c7018cf638aa4",
+      "timestamp": "2026-12-23T01:34:08.721Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f817aecc2dd53ecaa80bf738d7cf4b9d27bbfe299b0cef76fc701d671b69b296",
+      "timestamp": "2026-12-23T01:34:27.446Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f817aecc2dd53ecaa80bf738d7cf4b9d27bbfe299b0cef76fc701d671b69b296",
+      "timestamp": "2026-12-23T01:34:27.446Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f817aecc2dd53ecaa80bf738d7cf4b9d27bbfe299b0cef76fc701d671b69b296",
+      "timestamp": "2026-12-23T01:34:27.446Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    },
+    {
+      "slot": "f817aecc2dd53ecaa80bf738d7cf4b9d27bbfe299b0cef76fc701d671b69b296",
+      "timestamp": "2026-12-23T01:34:27.446Z",
+      "target": "stats",
+      "fingerprint": "b4301a3528f28ab154235a164f36088a539089eef3052d82f937636e327d5235",
+      "kind": "recurring"
+    },
+    {
+      "slot": "a1b39dd1d181bdcb0595809297f033d87b7f615feab8ef4435f19ab1ca009f2f",
+      "timestamp": "2026-12-23T01:49:00.144Z",
+      "target": "tally",
+      "fingerprint": "d6fc2c4395b456b012c604d79eaf7b5428d9dea38c68379c9c764765215a6302",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7ee98a0e0ad3922f96031ab816a67ec637bc6e3a0393b1f062796814f8cda475",
+      "timestamp": "2026-12-23T01:49:23.239Z",
+      "target": "stats",
+      "fingerprint": "2677df776bb0ab65e915dc3b825e5f2a406668cfcfd804c4dfef8733e81e43e4",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7ee98a0e0ad3922f96031ab816a67ec637bc6e3a0393b1f062796814f8cda475",
+      "timestamp": "2026-12-23T01:49:23.239Z",
+      "target": "stats",
+      "fingerprint": "2b64aa6bb2b435a653cd4f83364836127018872a44d81b0d475caad7e3185e26",
+      "kind": "recurring"
+    },
+    {
+      "slot": "7ee98a0e0ad3922f96031ab816a67ec637bc6e3a0393b1f062796814f8cda475",
+      "timestamp": "2026-12-23T01:49:23.239Z",
+      "target": "stats",
+      "fingerprint": "7d49ee4ad9635050efedce9be77ada47ae664ab5d5a334ba775b6ba8bf562b89",
+      "kind": "recurring"
+    }
+  ],
+  "repairs": [
+    {
+      "target": "stats",
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "rate_limit",
+          "usage": null,
+          "mode": "live",
+          "automatic": false,
+          "candidateId": null,
+          "startedAt": "2026-12-22T19:49:49.109Z",
+          "endedAt": "2026-12-22T19:49:49.449Z",
+          "actualModel": null,
+          "finishReason": null
+        },
+        {
+          "attempt": 2,
+          "status": "succeeded",
+          "usage": {
+            "inputTokens": 1966,
+            "outputTokens": 327,
+            "totalTokens": 3297,
+            "reasoningTokens": 1004
+          },
+          "mode": "live",
+          "automatic": true,
+          "candidateId": "29e81f62-c0fb-4775-8f48-9670a4b2362c",
+          "startedAt": "2026-12-22T19:50:04.846Z",
+          "endedAt": "2026-12-22T19:50:28.359Z",
+          "actualModel": "nvidia/nemotron-3.5-super-vl:free",
+          "finishReason": "stop"
+        }
+      ],
+      "verification": {
+        "outcome": "VERIFIED",
+        "durationMs": 52768,
+        "checksNotRun": [],
+        "raceTestRepetitions": 10,
+        "execution": "local-podman",
+        "artifact": "runs/7df0499b-4391-4b43-aad5-47133c6ba273/verification.json",
+        "stages": [
+          {
+            "stage": "integrity",
+            "startedAt": "2026-12-22T19:50:28.425Z",
+            "endedAt": "2026-12-22T19:50:28.441Z",
+            "durationMs": 15,
+            "exitCode": null,
+            "outcome": "PASSED",
+            "failure": null
+          },
+          {
+            "stage": "isolation",
+            "startedAt": "2026-12-22T19:50:28.489Z",
+            "endedAt": "2026-12-22T19:50:42.464Z",
+            "durationMs": 13976,
+            "exitCode": 0,
+            "outcome": "PASSED",
+            "failure": null
+          },
+          {
+            "stage": "build",
+            "startedAt": "2026-12-22T19:50:42.477Z",
+            "endedAt": "2026-12-22T19:50:47.435Z",
+            "durationMs": 4958,
+            "exitCode": 0,
+            "outcome": "PASSED",
+            "failure": null
+          },
+          {
+            "stage": "test",
+            "startedAt": "2026-12-22T19:50:47.446Z",
+            "endedAt": "2026-12-22T19:51:03.101Z",
+            "durationMs": 15655,
+            "exitCode": 0,
+            "outcome": "PASSED",
+            "failure": null,
+            "testPasses": {
+              "TestParallelObservations": 1
+            }
+          },
+          {
+            "stage": "race",
+            "startedAt": "2026-12-22T19:51:03.112Z",
+            "endedAt": "2026-12-22T19:51:14.361Z",
+            "durationMs": 11249,
+            "exitCode": 0,
+            "outcome": "PASSED",
+            "failure": null,
+            "testPasses": {
+              "TestParallelObservations": 10
+            },
+            "diagnosticOutcome": "CLEAN"
+          },
+          {
+            "stage": "vet",
+            "startedAt": "2026-12-22T19:51:14.370Z",
+            "endedAt": "2026-12-22T19:51:21.284Z",
+            "durationMs": 6915,
+            "exitCode": 0,
+            "outcome": "PASSED",
+            "failure": null
+          }
+        ]
+      },
+      "patch": "runs/a6fc8448-4df1-4452-9504-dccad898f71a/candidate.patch"
+    },
+    {
+      "target": "tally",
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "rate_limit",
+          "usage": null,
+          "mode": "live",
+          "automatic": false,
+          "candidateId": null,
+          "startedAt": "2026-12-22T19:49:02.424Z",
+          "endedAt": "2026-12-22T19:49:03.334Z",
+          "actualModel": null,
+          "finishReason": null
+        },
+        {
+          "attempt": 2,
+          "status": "rate_limit",
+          "usage": null,
+          "mode": "live",
+          "automatic": true,
+          "candidateId": null,
+          "startedAt": "2026-12-22T19:49:18.636Z",
+          "endedAt": "2026-12-22T19:49:18.999Z",
+          "actualModel": null,
+          "finishReason": null
+        }
+      ],
+      "verification": null,
+      "patch": null
+    }
+  ],
+  "sonar": [],
+  "failures": [
+    {
+      "sequence": 515,
+      "timestamp": "2026-12-22T19:49:19.065Z",
+      "event": "investigation.failed",
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "data": {
+        "target": "tally",
+        "outcome": "RACE_DETECTED",
+        "reportId": "189eaeef-4cd6-4ab9-9ffa-21fcaec3e049",
+        "failure": "rate_limit"
+      }
+    }
+  ],
+  "missed": [],
+  "recovery": [
+    {
+      "sequence": 512,
+      "timestamp": "2026-12-22T19:49:19.065Z",
+      "event": "repair.decision",
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "data": {
+        "target": "tally",
+        "decision": "wait",
+        "classification": "rate_limit",
+        "attempt": 1
+      }
+    },
+    {
+      "sequence": 513,
+      "timestamp": "2026-12-22T19:49:19.065Z",
+      "event": "repair.decision",
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "data": {
+        "target": "tally",
+        "decision": "ready",
+        "classification": "rate_limit",
+        "attempt": 1
+      }
+    },
+    {
+      "sequence": 514,
+      "timestamp": "2026-12-22T19:49:19.065Z",
+      "event": "repair.decision",
+      "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+      "data": {
+        "target": "tally",
+        "decision": "stop",
+        "classification": "rate_limit",
+        "attempt": 2
+      }
+    },
+    {
+      "sequence": 522,
+      "timestamp": "2026-12-22T19:51:21.316Z",
+      "event": "repair.decision",
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "data": {
+        "target": "stats",
+        "decision": "wait",
+        "classification": "rate_limit",
+        "attempt": 1
+      }
+    },
+    {
+      "sequence": 523,
+      "timestamp": "2026-12-22T19:51:21.316Z",
+      "event": "repair.decision",
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "data": {
+        "target": "stats",
+        "decision": "ready",
+        "classification": "rate_limit",
+        "attempt": 1
+      }
+    },
+    {
+      "sequence": 524,
+      "timestamp": "2026-12-22T19:51:21.316Z",
+      "event": "repair.decision",
+      "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+      "data": {
+        "target": "stats",
+        "decision": "stop",
+        "classification": "verified",
+        "attempt": 2
+      }
+    },
+    {
+      "sequence": 537,
+      "timestamp": "2026-12-22T20:03:49.496Z",
+      "event": "repair.skipped",
+      "slot": "d77f670a38e87bd1a87bb4a4a1e2f1db8c7e586634a1149e43cfa72f162ab35f",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 546,
+      "timestamp": "2026-12-22T20:04:28.074Z",
+      "event": "repair.skipped",
+      "slot": "11d355a8d3572d1c54d4c07849373bf6aee859a110eb2fe8a44c50185829c06e",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 558,
+      "timestamp": "2026-12-22T20:19:09.116Z",
+      "event": "repair.skipped",
+      "slot": "4b0d187b50ffbde698003dd50d7edbd5c124b05adba158cc42d2014e8da1a3c6",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 563,
+      "timestamp": "2026-12-22T20:19:27.931Z",
+      "event": "repair.skipped",
+      "slot": "0c61c76605a52b7e8d94fae243121b058d460ad13772bd1672cac3bb2c87d682",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 571,
+      "timestamp": "2026-12-22T20:33:49.562Z",
+      "event": "repair.skipped",
+      "slot": "8c35f2b0e397029da4109c14249169312e079d0464b947dad341bc1c775b8bcf",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 576,
+      "timestamp": "2026-12-22T20:34:08.096Z",
+      "event": "repair.skipped",
+      "slot": "2c83fb788949261308e0c25984e9ea5b8860ca0541f3fd3458c89c459d09d54c",
+      "data": {
+        "target": "stats",
+        "fingerprint": "08cd0bbb04c08f1d37837b3d143ff75477c718d552b88ca29cfa15b746da5197",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 588,
+      "timestamp": "2026-12-22T20:48:49.659Z",
+      "event": "repair.skipped",
+      "slot": "69dd040f18070a06e42ac90207e6c4a31ee37a5d8b4a77469cf94a3ae8043e72",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 597,
+      "timestamp": "2026-12-22T20:49:27.921Z",
+      "event": "repair.skipped",
+      "slot": "84cc17d41bf8edc22252295fb1b371e96925016d9a6287219abb0f37195e0110",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 609,
+      "timestamp": "2026-12-22T21:04:08.913Z",
+      "event": "repair.skipped",
+      "slot": "7800fcd22369e857c232fd611456059b311d660677de299b385a7d73affd7208",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 614,
+      "timestamp": "2026-12-22T21:04:27.723Z",
+      "event": "repair.skipped",
+      "slot": "764e219ade7faa268f06f5019a2e63f9f66844c1f49b5f63a086089abc81757b",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 622,
+      "timestamp": "2026-12-22T21:18:49.490Z",
+      "event": "repair.skipped",
+      "slot": "868cc5b3cf4aee898255cdd8a4b45c97b02ffe132b0b15b97f6fbda2f013750b",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 627,
+      "timestamp": "2026-12-22T21:19:08.018Z",
+      "event": "repair.skipped",
+      "slot": "ff5e67ef3329202573a803c12fc218b201780b10e29fe5673541b67b806f62ab",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 639,
+      "timestamp": "2026-12-22T21:33:49.399Z",
+      "event": "repair.skipped",
+      "slot": "272fda9fbff3a6e72ddc06ff83234f209a70d461b2b6fecac0e731e8c1090801",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 648,
+      "timestamp": "2026-12-22T21:34:27.693Z",
+      "event": "repair.skipped",
+      "slot": "b7bdf4566c667be568cb368dd1a1bc8889f10475d88aad9aba9c03d8e3dbfcdc",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 660,
+      "timestamp": "2026-12-22T21:49:08.726Z",
+      "event": "repair.skipped",
+      "slot": "40f5d6c5a849f0a2049d437fc7b30945cda19caef402a6f98ce1f35e915eac4b",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 665,
+      "timestamp": "2026-12-22T21:49:27.449Z",
+      "event": "repair.skipped",
+      "slot": "d73e25d512c36e36f0f1c8fb23c7c45a35af8e82f12d9cb3bb1fdb8e42501780",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 673,
+      "timestamp": "2026-12-22T22:03:49.361Z",
+      "event": "repair.skipped",
+      "slot": "07e197a3ecbcb3d058d6320fb8f2d043ae3f81b13549718d481112ee493c2ccd",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 678,
+      "timestamp": "2026-12-22T22:04:07.745Z",
+      "event": "repair.skipped",
+      "slot": "7be985ca3f30f9d94761dd90f15b286b8c7efecfeaf96f4e013f056d55b55629",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 690,
+      "timestamp": "2026-12-22T22:18:49.415Z",
+      "event": "repair.skipped",
+      "slot": "6398e3da4c88b44f75bc44934cf8a3a2fbc08dbc55ba01b4a2f08a15ba9002ee",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 699,
+      "timestamp": "2026-12-22T22:19:27.476Z",
+      "event": "repair.skipped",
+      "slot": "aa9c26d6a01fa1dfce3c4a6b7c932fe0ccf604939a8ae354dadf454c76650aab",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 711,
+      "timestamp": "2026-12-22T22:34:08.727Z",
+      "event": "repair.skipped",
+      "slot": "f1ef5e2223203364a4df903ef9f814eb52ec715331ae1bd4e1e0b2bedc6a667c",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 716,
+      "timestamp": "2026-12-22T22:34:27.455Z",
+      "event": "repair.skipped",
+      "slot": "e8319c164f5dff1f2b858f0a6f2067f27d56de98b453ff6a741529fdc03151d2",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 724,
+      "timestamp": "2026-12-22T22:48:49.460Z",
+      "event": "repair.skipped",
+      "slot": "7d7096f795e31b87320c02c3e5b5829b7f2bd18bff8819e79e5fd50fc9dd6083",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 729,
+      "timestamp": "2026-12-22T22:49:07.871Z",
+      "event": "repair.skipped",
+      "slot": "6a5470f4e2f47407ea5d79d4e1a14ad9c0504274187720f6dfd72b18f10a07b2",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 741,
+      "timestamp": "2026-12-22T23:03:49.439Z",
+      "event": "repair.skipped",
+      "slot": "e9743e1af691dfdb76518493c4a7772ac04364e11998213baa2664ec0b9f1228",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 750,
+      "timestamp": "2026-12-22T23:04:27.401Z",
+      "event": "repair.skipped",
+      "slot": "dc64b5fc45e23b697db07e371ef456e7bf013d65baba088cf59a297c6001d77f",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 762,
+      "timestamp": "2026-12-22T23:19:08.899Z",
+      "event": "repair.skipped",
+      "slot": "70f9022d7a536310bac368f7007c16568ed25fa1c466e7bac177a006e222755c",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 767,
+      "timestamp": "2026-12-22T23:19:27.617Z",
+      "event": "repair.skipped",
+      "slot": "fa8f9995505e6af089c0efe7967a620f4c649248c30e59ce4f58e7e896a41941",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 775,
+      "timestamp": "2026-12-22T23:33:49.347Z",
+      "event": "repair.skipped",
+      "slot": "58312198102a2e3c97f574433902b38b0f1ddfc388cad3ca28332ab2839e6d17",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 780,
+      "timestamp": "2026-12-22T23:34:07.766Z",
+      "event": "repair.skipped",
+      "slot": "a27b10618012681c5ff1861c527e701046ebd183b574df6ba79437b37715b973",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 792,
+      "timestamp": "2026-12-22T23:48:49.394Z",
+      "event": "repair.skipped",
+      "slot": "e80c2779e1307596eb70f156f04d709a3d716d58df9e836a31e552431843411b",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 801,
+      "timestamp": "2026-12-22T23:49:27.570Z",
+      "event": "repair.skipped",
+      "slot": "6e4f545875c16c6624afd48671a0425a4be662f074ed2732c5fd4527b968cd3f",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 813,
+      "timestamp": "2026-12-23T00:04:08.832Z",
+      "event": "repair.skipped",
+      "slot": "36ee3b08625ca2a74637c00c999a7e508e863d52d122633ca0fa9819ff370e79",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 818,
+      "timestamp": "2026-12-23T00:04:27.470Z",
+      "event": "repair.skipped",
+      "slot": "bb2a5b3177d09818f6e1a23ca395150726fd5ea47379675b5afc5e37a64468e2",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 826,
+      "timestamp": "2026-12-23T00:18:49.438Z",
+      "event": "repair.skipped",
+      "slot": "bef47a6995af0e22392ed60729ce0e8ac06a13e79cad5ea6003c8556d5f99aa4",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 831,
+      "timestamp": "2026-12-23T00:19:07.801Z",
+      "event": "repair.skipped",
+      "slot": "307968afbf75a63dc837748b0c28ef449cdbacd328d0b752aa1b5a8b16a13570",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 843,
+      "timestamp": "2026-12-23T00:33:49.356Z",
+      "event": "repair.skipped",
+      "slot": "46120f201440a45ccc08e9cb3b7c0424ae73a0d031156a49fac25763781e2d44",
+      "data": {
+        "target": "stats",
+        "fingerprint": "08cd0bbb04c08f1d37837b3d143ff75477c718d552b88ca29cfa15b746da5197",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 852,
+      "timestamp": "2026-12-23T00:34:27.376Z",
+      "event": "repair.skipped",
+      "slot": "515d5c93f4e70c497d1cf46bdcfd4a628c776ac1e373fb86ee9ada2fedbee19c",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 864,
+      "timestamp": "2026-12-23T00:49:08.782Z",
+      "event": "repair.skipped",
+      "slot": "c69e35291eda4d95a5e10c6ec75e6a343caeaf6c4ba2d215f001a3bca002f139",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 869,
+      "timestamp": "2026-12-23T00:49:27.442Z",
+      "event": "repair.skipped",
+      "slot": "f7d15b1fc6934e3b8b04a250c88f7451cebc3d2889d5427b4a9abea7b6e9c4b1",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 877,
+      "timestamp": "2026-12-23T01:03:49.423Z",
+      "event": "repair.skipped",
+      "slot": "3b591fa5dca1a670fca398bf59f488b13bf09716490431e8b01b62c54c030e0c",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 882,
+      "timestamp": "2026-12-23T01:04:07.730Z",
+      "event": "repair.skipped",
+      "slot": "15677ae8e4628c505d74601eaca7c4765b30156526780c77a5c49567e2cdbff2",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 894,
+      "timestamp": "2026-12-23T01:18:49.312Z",
+      "event": "repair.skipped",
+      "slot": "3ea12e59fa74781c5e9f55cb442ed632d63721d8bdb02b6ae1cb2bb930ed7482",
+      "data": {
+        "target": "stats",
+        "fingerprint": "08cd0bbb04c08f1d37837b3d143ff75477c718d552b88ca29cfa15b746da5197",
+        "reason": "session_budget"
+      }
+    },
+    {
+      "sequence": 903,
+      "timestamp": "2026-12-23T01:19:27.363Z",
+      "event": "repair.skipped",
+      "slot": "0ddc11ff3b091b099c4a02f35812992703db67bffb65cd53b542c073ded13712",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 915,
+      "timestamp": "2026-12-23T01:34:08.725Z",
+      "event": "repair.skipped",
+      "slot": "f36d1fe9bfc1156755d1b06c4f24dab3563c4cba7551a8561e0c7018cf638aa4",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 920,
+      "timestamp": "2026-12-23T01:34:27.450Z",
+      "event": "repair.skipped",
+      "slot": "f817aecc2dd53ecaa80bf738d7cf4b9d27bbfe299b0cef76fc701d671b69b296",
+      "data": {
+        "target": "stats",
+        "fingerprint": "384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75",
+        "reason": "duplicate_problem",
+        "originalSlot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"
+      }
+    },
+    {
+      "sequence": 928,
+      "timestamp": "2026-12-23T01:49:00.149Z",
+      "event": "repair.skipped",
+      "slot": "a1b39dd1d181bdcb0595809297f033d87b7f615feab8ef4435f19ab1ca009f2f",
+      "data": {
+        "target": "tally",
+        "fingerprint": "03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5",
+        "reason": "duplicate_problem",
+        "originalSlot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"
+      }
+    },
+    {
+      "sequence": 933,
+      "timestamp": "2026-12-23T01:49:23.243Z",
+      "event": "repair.skipped",
+      "slot": "7ee98a0e0ad3922f96031ab816a67ec637bc6e3a0393b1f062796814f8cda475",
+      "data": {
+        "target": "stats",
+        "fingerprint": "4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d",
+        "reason": "session_budget"
+      }
+    }
+  ],
+  "modelUsage": {
+    "budget": 4,
+    "reserved": 4,
+    "reservations": [
+      {
+        "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+        "timestamp": "2026-12-22T19:49:02.424Z",
+        "attempt": 1,
+        "recorded": true
+      },
+      {
+        "slot": "cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36",
+        "timestamp": "2026-12-22T19:49:18.636Z",
+        "attempt": 2,
+        "recorded": true
+      },
+      {
+        "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+        "timestamp": "2026-12-22T19:49:49.109Z",
+        "attempt": 1,
+        "recorded": true
+      },
+      {
+        "slot": "07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54",
+        "timestamp": "2026-12-22T19:50:04.846Z",
+        "attempt": 2,
+        "recorded": true
+      }
+    ],
+    "scriptedInvestigations": 75,
+    "liveAttemptsRecorded": 4,
+    "reportedTokens": 3297
+  },
+  "recommendedActions": [
+    "Review missed or failed checks and local runtime availability before relying on session coverage.",
+    "Investigate reproduced races using linked per-check evidence; a clean later check does not prove a fix.",
+    "Review locally verified candidates and tests before applying any patch manually.",
+    "Continue monitoring; no checkout or remote repository was modified by Night Shift."
+  ],
+  "artifacts": {
+    "markdown": "runs/853703b8-8cf8-4270-afb7-cca06d95e6f9/morning-report.md",
+    "json": "runs/853703b8-8cf8-4270-afb7-cca06d95e6f9/report.json",
+    "events": "runs/853703b8-8cf8-4270-afb7-cca06d95e6f9/events.jsonl"
+  }
+}

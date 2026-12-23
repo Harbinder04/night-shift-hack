@@ -1,0 +1,282 @@
+# Night Shift overnight report — ended
+
+- Session: demo-live-6h15m-01 (live-repair)
+- Started: 2026-12-22T19:48:31.040Z; planned end: 2026-12-23T02:03:31.040Z; actual end: 2026-12-23T02:03:31.045Z; elapsed at report: 22500005 ms.
+
+## Packages monitored
+
+- tally (.): 25 observed diagnostic(s), 25 started, 0 missed, 25 planned.
+- stats (internal/stats): 25 observed diagnostic(s), 25 started, 0 missed, 25 planned.
+- workledger (.): 25 observed diagnostic(s), 25 started, 0 missed, 25 planned.
+
+## Investigations performed
+
+- stats at 2026-12-22T19:49:19.079Z (due 2026-12-22T19:48:31.040Z): RACE\_DETECTED. runs/a6fc8448-4df1-4452-9504-dccad898f71a/report.json
+- tally at 2026-12-22T19:48:31.097Z (due 2026-12-22T19:48:31.040Z): RACE\_DETECTED; rate\_limit. runs/189eaeef-4cd6-4ab9-9ffa-21fcaec3e049/report.json
+- workledger at 2026-12-22T19:51:21.325Z (due 2026-12-22T19:48:31.040Z): CLEAN. runs/97f91229-71ec-4780-b644-bafff964ac07/report.json
+- stats at 2026-12-22T20:03:31.092Z (due 2026-12-22T20:03:31.040Z): RACE\_DETECTED; session\_budget. runs/b4f7515d-d995-4e39-8069-e49ef4301840/report.json
+- tally at 2026-12-22T20:04:09.294Z (due 2026-12-22T20:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/76f968b4-b96d-4e4a-81ff-27fd77db5bfe/report.json
+- workledger at 2026-12-22T20:03:49.529Z (due 2026-12-22T20:03:31.040Z): CLEAN. runs/2bff32ff-29ef-45ef-be5a-3e574f538c90/report.json
+- stats at 2026-12-22T20:19:09.148Z (due 2026-12-22T20:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/30ff0a4c-9a73-44cf-bc28-7b004997051c/report.json
+- tally at 2026-12-22T20:18:50.532Z (due 2026-12-22T20:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/f6bcf5bd-396f-4797-b4e2-d33f382a1421/report.json
+- workledger at 2026-12-22T20:18:31.084Z (due 2026-12-22T20:18:31.040Z): CLEAN. runs/531967e2-2623-44c8-9152-fcaada039a4f/report.json
+- stats at 2026-12-22T20:33:49.593Z (due 2026-12-22T20:33:31.040Z): RACE\_DETECTED; session\_budget. runs/eb6f4db8-0285-4cbd-9b2c-8beb510e7bb9/report.json
+- tally at 2026-12-22T20:33:31.090Z (due 2026-12-22T20:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/b4c79dfc-44f9-4acf-aed7-5801fad8bc48/report.json
+- workledger at 2026-12-22T20:34:08.129Z (due 2026-12-22T20:33:31.040Z): CLEAN. runs/c66e8def-773d-405e-a6e3-094ec56380f0/report.json
+- stats at 2026-12-22T20:48:31.103Z (due 2026-12-22T20:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/cf3713ee-14bd-4567-aa99-caa982bebee6/report.json
+- tally at 2026-12-22T20:49:09.151Z (due 2026-12-22T20:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/392c33e5-0e06-47d8-b976-d4a1bbe9709b/report.json
+- workledger at 2026-12-22T20:48:49.692Z (due 2026-12-22T20:48:31.040Z): CLEAN. runs/5425ebc9-359e-4b55-98ef-6d36f247a6e0/report.json
+- stats at 2026-12-22T21:04:08.947Z (due 2026-12-22T21:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/83108fab-a6c9-4d7e-97c4-90746c4df1ed/report.json
+- tally at 2026-12-22T21:03:50.460Z (due 2026-12-22T21:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/8e710101-afa8-47c1-8070-2e370973ea28/report.json
+- workledger at 2026-12-22T21:03:31.095Z (due 2026-12-22T21:03:31.040Z): CLEAN. runs/b2cf4d71-e292-49e3-af68-d2e714527e17/report.json
+- stats at 2026-12-22T21:18:49.524Z (due 2026-12-22T21:18:31.040Z): RACE\_DETECTED; session\_budget. runs/7fa8dd38-f4d4-4236-a04a-61b3da6f5ab6/report.json
+- tally at 2026-12-22T21:18:31.093Z (due 2026-12-22T21:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/b3cb7a21-8201-4791-971c-120806107ac1/report.json
+- workledger at 2026-12-22T21:19:08.051Z (due 2026-12-22T21:18:31.040Z): CLEAN. runs/a887210c-0ac0-4ad3-b706-238135fe39d9/report.json
+- stats at 2026-12-22T21:33:31.072Z (due 2026-12-22T21:33:31.040Z): RACE\_DETECTED; session\_budget. runs/6838a990-7a3e-47e4-a7eb-6b8346f3b37a/report.json
+- tally at 2026-12-22T21:34:08.888Z (due 2026-12-22T21:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/e67ba408-5275-4cdf-a654-ac0200e0deb4/report.json
+- workledger at 2026-12-22T21:33:49.438Z (due 2026-12-22T21:33:31.040Z): CLEAN. runs/2d1c05b3-1c37-462d-b3eb-ab835909a4de/report.json
+- stats at 2026-12-22T21:49:08.760Z (due 2026-12-22T21:48:31.040Z): RACE\_DETECTED; session\_budget. runs/31028db1-0ac9-4c69-a185-4e0f95ff667e/report.json
+- tally at 2026-12-22T21:48:50.454Z (due 2026-12-22T21:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/2ca26392-b82f-47d2-8ea3-3f70a28897d0/report.json
+- workledger at 2026-12-22T21:48:31.090Z (due 2026-12-22T21:48:31.040Z): CLEAN. runs/fcab4f76-b96f-4896-b2c4-92380fa72462/report.json
+- stats at 2026-12-22T22:03:49.397Z (due 2026-12-22T22:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/e3e801aa-156e-40aa-9dbb-66e6492f7dd1/report.json
+- tally at 2026-12-22T22:03:31.082Z (due 2026-12-22T22:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/76c952fa-d113-4b4d-91f3-8366908d9dfd/report.json
+- workledger at 2026-12-22T22:04:07.777Z (due 2026-12-22T22:03:31.040Z): CLEAN. runs/85e7de7b-4a7d-4160-be90-d74a76628808/report.json
+- stats at 2026-12-22T22:18:31.084Z (due 2026-12-22T22:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/2b0f9032-836e-4691-8978-54ff80fc1611/report.json
+- tally at 2026-12-22T22:19:08.820Z (due 2026-12-22T22:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/b5deab40-5492-4fce-835c-392da3ff7fe6/report.json
+- workledger at 2026-12-22T22:18:49.459Z (due 2026-12-22T22:18:31.040Z): CLEAN. runs/731a0abf-d147-4f14-80b1-36434650ea64/report.json
+- stats at 2026-12-22T22:34:08.759Z (due 2026-12-22T22:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/9fd18088-93fa-4a57-a316-0161e99e9647/report.json
+- tally at 2026-12-22T22:33:50.406Z (due 2026-12-22T22:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/f842db00-2111-4b34-965b-8e2da1d29992/report.json
+- workledger at 2026-12-22T22:33:31.094Z (due 2026-12-22T22:33:31.040Z): CLEAN. runs/855a3cbf-8a97-40a8-a087-387cfe57c795/report.json
+- stats at 2026-12-22T22:48:49.497Z (due 2026-12-22T22:48:31.040Z): RACE\_DETECTED; session\_budget. runs/3655174b-89be-49ee-bab8-f325a2639f83/report.json
+- tally at 2026-12-22T22:48:31.083Z (due 2026-12-22T22:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/e70ff4fb-16f7-4ad6-901c-0e264f66f2e8/report.json
+- workledger at 2026-12-22T22:49:07.907Z (due 2026-12-22T22:48:31.040Z): CLEAN. runs/4d8c0568-273a-488f-b730-8dad2eae63b1/report.json
+- stats at 2026-12-22T23:03:31.087Z (due 2026-12-22T23:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/3141eb98-88f1-4987-9f42-48e8d288c5c3/report.json
+- tally at 2026-12-22T23:04:08.820Z (due 2026-12-22T23:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/7487f52f-ba81-4932-afb5-eda453622688/report.json
+- workledger at 2026-12-22T23:03:49.474Z (due 2026-12-22T23:03:31.040Z): CLEAN. runs/fe3b0e0c-d3dd-42b2-aec5-92a3c49f0385/report.json
+- stats at 2026-12-22T23:19:08.934Z (due 2026-12-22T23:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/4f60f170-e237-4ce4-a1a5-69da9235d55f/report.json
+- tally at 2026-12-22T23:18:50.542Z (due 2026-12-22T23:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/6aa71963-ba97-48b1-9b25-50b3e2b82969/report.json
+- workledger at 2026-12-22T23:18:31.104Z (due 2026-12-22T23:18:31.040Z): CLEAN. runs/94f433e6-28b8-40ef-ae38-df16302af20c/report.json
+- stats at 2026-12-22T23:33:49.381Z (due 2026-12-22T23:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/bf6d7680-6612-4253-9725-7300f49d2d37/report.json
+- tally at 2026-12-22T23:33:31.082Z (due 2026-12-22T23:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/fb418910-0b2c-471f-b986-2ded13009326/report.json
+- workledger at 2026-12-22T23:34:07.815Z (due 2026-12-22T23:33:31.040Z): CLEAN. runs/cc5ad69e-67ed-4ed0-af2b-2903202c15b0/report.json
+- stats at 2026-12-22T23:48:31.107Z (due 2026-12-22T23:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/e58d4801-0f53-466e-905f-1d106df2f2bb/report.json
+- tally at 2026-12-22T23:49:08.802Z (due 2026-12-22T23:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/048fcb8f-fa61-468b-83c5-bff5e36165de/report.json
+- workledger at 2026-12-22T23:48:49.430Z (due 2026-12-22T23:48:31.040Z): CLEAN. runs/a86567cc-9cae-4f3e-8f71-6c624d52d1b5/report.json
+- stats at 2026-12-23T00:04:08.862Z (due 2026-12-23T00:03:31.040Z): RACE\_DETECTED; session\_budget. runs/2cc52181-52f0-44aa-a7d4-3e24305421c4/report.json
+- tally at 2026-12-23T00:03:50.460Z (due 2026-12-23T00:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/04a736a6-59d3-4ce6-b166-38fdc0401ea1/report.json
+- workledger at 2026-12-23T00:03:31.096Z (due 2026-12-23T00:03:31.040Z): CLEAN. runs/8867da21-598c-4e83-ba32-f614142691d7/report.json
+- stats at 2026-12-23T00:18:49.475Z (due 2026-12-23T00:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/c51685af-116f-4aa9-a925-5a2fbb1b560b/report.json
+- tally at 2026-12-23T00:18:31.094Z (due 2026-12-23T00:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/3572aa61-bef1-41e9-a48c-d5eebc8f6be3/report.json
+- workledger at 2026-12-23T00:19:07.827Z (due 2026-12-23T00:18:31.040Z): CLEAN. runs/34308d96-3bea-4896-94f5-6ac13e1f1126/report.json
+- stats at 2026-12-23T00:33:31.086Z (due 2026-12-23T00:33:31.040Z): RACE\_DETECTED; session\_budget. runs/c64cb6ea-934d-471a-b3f6-6bb8939a3265/report.json
+- tally at 2026-12-23T00:34:08.755Z (due 2026-12-23T00:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/ad686501-bcee-4b12-8fe7-5c7ece3a3a5c/report.json
+- workledger at 2026-12-23T00:33:49.383Z (due 2026-12-23T00:33:31.040Z): CLEAN. runs/80ac46b2-2edd-47d2-ab19-b01685a692d5/report.json
+- stats at 2026-12-23T00:49:08.823Z (due 2026-12-23T00:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/950d0da3-d60f-4343-b0f5-b2f6144892ab/report.json
+- tally at 2026-12-23T00:48:50.459Z (due 2026-12-23T00:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/9834cffa-0251-45e7-9999-9967b839f7a7/report.json
+- workledger at 2026-12-23T00:48:31.090Z (due 2026-12-23T00:48:31.040Z): CLEAN. runs/5fb5178b-4667-48c9-80d7-17f72755c46a/report.json
+- stats at 2026-12-23T01:03:49.462Z (due 2026-12-23T01:03:31.040Z): RACE\_DETECTED; session\_budget. runs/935bbaa0-71c7-4050-9fd1-f860ca37c63b/report.json
+- tally at 2026-12-23T01:03:31.085Z (due 2026-12-23T01:03:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/35f478a8-a571-4dbf-9bb4-49ae7ede6e8d/report.json
+- workledger at 2026-12-23T01:04:07.762Z (due 2026-12-23T01:03:31.040Z): CLEAN. runs/60c0ccfe-e2c9-41bb-90ea-6d528e6f56b1/report.json
+- stats at 2026-12-23T01:18:31.100Z (due 2026-12-23T01:18:31.040Z): RACE\_DETECTED; session\_budget. runs/dd14fdf6-f1c1-48b9-aac5-af0eb20d8c9e/report.json
+- tally at 2026-12-23T01:19:08.737Z (due 2026-12-23T01:18:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/c68343bd-5eff-409f-bb35-361ccd9624b0/report.json
+- workledger at 2026-12-23T01:18:49.340Z (due 2026-12-23T01:18:31.040Z): CLEAN. runs/fd0b5c2b-0cbd-4a1f-987d-0d1d8e393b70/report.json
+- stats at 2026-12-23T01:34:08.762Z (due 2026-12-23T01:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/059762f6-d6e1-44b2-87b6-7023550af016/report.json
+- tally at 2026-12-23T01:33:50.403Z (due 2026-12-23T01:33:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/2c934c00-6ea6-4594-8f19-47afa58f4841/report.json
+- workledger at 2026-12-23T01:33:31.083Z (due 2026-12-23T01:33:31.040Z): CLEAN. runs/7605cc71-777d-4529-9722-eab8ccca956e/report.json
+- stats at 2026-12-23T01:49:00.196Z (due 2026-12-23T01:48:31.040Z): RACE\_DETECTED; session\_budget. runs/a7c4c820-330a-44f4-be68-853c96ca3a5f/report.json
+- tally at 2026-12-23T01:48:31.086Z (due 2026-12-23T01:48:31.040Z): RACE\_DETECTED; duplicate\_problem. runs/f8038de4-3ba8-46b0-92f8-e0aa054672f9/report.json
+- workledger at 2026-12-23T01:49:23.282Z (due 2026-12-23T01:48:31.040Z): CLEAN. runs/65f6ff82-a87b-40b4-88ab-f518e3ed7a08/report.json
+
+## New and recurring local findings
+
+- tally at 2026-12-22T19:49:02.352Z: new reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T19:49:49.036Z: new reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T19:49:49.036Z: new reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T19:49:49.036Z: new reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T19:49:49.036Z: new reproduced race evidence (b4301a3528f2).
+- stats at 2026-12-22T20:03:49.492Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T20:03:49.492Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T20:03:49.492Z: recurring reproduced race evidence (7d49ee4ad963).
+- tally at 2026-12-22T20:04:28.070Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-22T20:19:09.108Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T20:19:27.926Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T20:19:27.926Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T20:19:27.926Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T20:19:27.926Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T20:33:49.558Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T20:34:08.092Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T20:34:08.092Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T20:48:49.655Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T20:48:49.655Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T20:48:49.655Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T20:48:49.655Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T20:49:27.916Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-22T21:04:08.909Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T21:04:27.719Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T21:04:27.719Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T21:04:27.719Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T21:04:27.719Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T21:18:49.486Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T21:19:08.014Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T21:19:08.014Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T21:19:08.014Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T21:33:49.394Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T21:33:49.394Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T21:33:49.394Z: recurring reproduced race evidence (7d49ee4ad963).
+- tally at 2026-12-22T21:34:27.689Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-22T21:49:08.722Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T21:49:27.445Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T21:49:27.445Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T21:49:27.445Z: recurring reproduced race evidence (7d49ee4ad963).
+- tally at 2026-12-22T22:03:49.357Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T22:04:07.740Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T22:04:07.740Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T22:04:07.740Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T22:04:07.740Z: recurring reproduced race evidence (b4301a3528f2).
+- stats at 2026-12-22T22:18:49.411Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T22:18:49.411Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T22:18:49.411Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T22:18:49.411Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T22:19:27.471Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-22T22:34:08.723Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T22:34:27.451Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T22:34:27.451Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T22:34:27.451Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T22:34:27.451Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T22:48:49.456Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T22:49:07.867Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T22:49:07.867Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T22:49:07.867Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T23:03:49.435Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T23:03:49.435Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T23:03:49.435Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T23:03:49.435Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T23:04:27.396Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-22T23:19:08.895Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T23:19:27.613Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T23:19:27.613Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T23:19:27.613Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T23:19:27.613Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T23:33:49.343Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-22T23:34:07.761Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T23:34:07.761Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T23:34:07.761Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T23:34:07.761Z: recurring reproduced race evidence (b4301a3528f2).
+- stats at 2026-12-22T23:48:49.389Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-22T23:48:49.389Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-22T23:48:49.389Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-22T23:48:49.389Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-22T23:49:27.563Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-23T00:04:08.828Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-23T00:04:27.466Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-23T00:04:27.466Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T00:04:27.466Z: recurring reproduced race evidence (7d49ee4ad963).
+- tally at 2026-12-23T00:18:49.434Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-23T00:19:07.796Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-23T00:19:07.796Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T00:19:07.796Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-23T00:19:07.796Z: recurring reproduced race evidence (b4301a3528f2).
+- stats at 2026-12-23T00:33:49.353Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T00:33:49.353Z: recurring reproduced race evidence (7d49ee4ad963).
+- tally at 2026-12-23T00:34:27.372Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-23T00:49:08.778Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-23T00:49:27.438Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-23T00:49:27.438Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T00:49:27.438Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-23T00:49:27.438Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-23T01:03:49.418Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-23T01:04:07.726Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-23T01:04:07.726Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T01:04:07.726Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-23T01:18:49.308Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T01:18:49.308Z: recurring reproduced race evidence (7d49ee4ad963).
+- tally at 2026-12-23T01:19:27.359Z: recurring reproduced race evidence (d6fc2c4395b4).
+- tally at 2026-12-23T01:34:08.721Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-23T01:34:27.446Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-23T01:34:27.446Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T01:34:27.446Z: recurring reproduced race evidence (7d49ee4ad963).
+- stats at 2026-12-23T01:34:27.446Z: recurring reproduced race evidence (b4301a3528f2).
+- tally at 2026-12-23T01:49:00.144Z: recurring reproduced race evidence (d6fc2c4395b4).
+- stats at 2026-12-23T01:49:23.239Z: recurring reproduced race evidence (2677df776bb0).
+- stats at 2026-12-23T01:49:23.239Z: recurring reproduced race evidence (2b64aa6bb2b4).
+- stats at 2026-12-23T01:49:23.239Z: recurring reproduced race evidence (7d49ee4ad963).
+
+## Repairs attempted and locally verified
+
+- stats: 2 reserved attempt(s), verification VERIFIED, patch runs/a6fc8448-4df1-4452-9504-dccad898f71a/candidate.patch.
+- tally: 2 reserved attempt(s), verification unavailable, patch unavailable.
+
+## SonarQube observations
+
+- None recorded.
+
+## Failures, missed checks, and recovery
+
+- 2026-12-22T19:49:19.065Z: repair.decision \{"target":"tally","decision":"wait","classification":"rate\_limit","attempt":1\}
+- 2026-12-22T19:49:19.065Z: repair.decision \{"target":"tally","decision":"ready","classification":"rate\_limit","attempt":1\}
+- 2026-12-22T19:49:19.065Z: repair.decision \{"target":"tally","decision":"stop","classification":"rate\_limit","attempt":2\}
+- 2026-12-22T19:49:19.065Z: investigation.failed \{"target":"tally","outcome":"RACE\_DETECTED","reportId":"189eaeef-4cd6-4ab9-9ffa-21fcaec3e049","failure":"rate\_limit"\}
+- 2026-12-22T19:51:21.316Z: repair.decision \{"target":"stats","decision":"wait","classification":"rate\_limit","attempt":1\}
+- 2026-12-22T19:51:21.316Z: repair.decision \{"target":"stats","decision":"ready","classification":"rate\_limit","attempt":1\}
+- 2026-12-22T19:51:21.316Z: repair.decision \{"target":"stats","decision":"stop","classification":"verified","attempt":2\}
+- 2026-12-22T20:03:49.496Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-22T20:04:28.074Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T20:19:09.116Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T20:19:27.931Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T20:33:49.562Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T20:34:08.096Z: repair.skipped \{"target":"stats","fingerprint":"08cd0bbb04c08f1d37837b3d143ff75477c718d552b88ca29cfa15b746da5197","reason":"session\_budget"\}
+- 2026-12-22T20:48:49.659Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T20:49:27.921Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T21:04:08.913Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T21:04:27.723Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T21:18:49.490Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T21:19:08.018Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-22T21:33:49.399Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-22T21:34:27.693Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T21:49:08.726Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T21:49:27.449Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-22T22:03:49.361Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T22:04:07.745Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T22:18:49.415Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T22:19:27.476Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T22:34:08.727Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T22:34:27.455Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T22:48:49.460Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T22:49:07.871Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-22T23:03:49.439Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T23:04:27.401Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T23:19:08.899Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T23:19:27.617Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T23:33:49.347Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-22T23:34:07.766Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T23:48:49.394Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-22T23:49:27.570Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T00:04:08.832Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T00:04:27.470Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-23T00:18:49.438Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T00:19:07.801Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-23T00:33:49.356Z: repair.skipped \{"target":"stats","fingerprint":"08cd0bbb04c08f1d37837b3d143ff75477c718d552b88ca29cfa15b746da5197","reason":"session\_budget"\}
+- 2026-12-23T00:34:27.376Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T00:49:08.782Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T00:49:27.442Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-23T01:03:49.423Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T01:04:07.730Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+- 2026-12-23T01:18:49.312Z: repair.skipped \{"target":"stats","fingerprint":"08cd0bbb04c08f1d37837b3d143ff75477c718d552b88ca29cfa15b746da5197","reason":"session\_budget"\}
+- 2026-12-23T01:19:27.363Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T01:34:08.725Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T01:34:27.450Z: repair.skipped \{"target":"stats","fingerprint":"384d335f13d6bae72f874a98fd5a86db2e7c10249f1d9066a2f20ab5f4f86c75","reason":"duplicate\_problem","originalSlot":"07f06db6751e074e2c581e868bdeb13c14fc968a9e62e82d1e369dc95e1a9b54"\}
+- 2026-12-23T01:49:00.149Z: repair.skipped \{"target":"tally","fingerprint":"03d2d3926fe3594ac49c7374197fbb0d5ac149f24f8520042808f6d6e32a81d5","reason":"duplicate\_problem","originalSlot":"cbd5f96548757fb22fab27a73058e36ffd8340b21e843a9837dbe2f3a0e1ea36"\}
+- 2026-12-23T01:49:23.243Z: repair.skipped \{"target":"stats","fingerprint":"4ffa8376a44d1d5d76087d45df562784f1e1da1cfc2702a6a17dfaf11efa332d","reason":"session\_budget"\}
+
+## Model usage
+
+- Session request reservations: 4/4; scripted Investigator calls: 75; live attempts recorded in child reports: 4; provider-reported tokens: 3297.
+
+## Recommended developer actions
+
+- Review missed or failed checks and local runtime availability before relying on session coverage.
+- Investigate reproduced races using linked per-check evidence; a clean later check does not prove a fix.
+- Review locally verified candidates and tests before applying any patch manually.
+- Continue monitoring; no checkout or remote repository was modified by Night Shift.
+
+JSONL: runs/853703b8-8cf8-4270-afb7-cca06d95e6f9/events.jsonl

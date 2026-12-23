@@ -19,6 +19,16 @@ overnight*.json
 # Private state, run output, evidence exports, database sidecars and backups
 .omega/
 runs/
+!/runs/
+/runs/*
+# Static, reviewed hackathon evidence; runtime UUID directories stay ignored.
+!/runs/demo-live-6h15m-01/
+/runs/demo-live-6h15m-01/*
+!/runs/demo-live-6h15m-01/events.jsonl
+!/runs/demo-live-6h15m-01/morning-report.md
+!/runs/demo-live-6h15m-01/report.json
+!/runs/demo-live-6h15m-01/README.md
+!/runs/demo-live-6h15m-01/SHA256SUMS
 logs/
 *.log
 *.log.*
